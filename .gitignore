@@ -1,0 +1,4 @@
+*.keystore
+out/
+*.apk
+project/assets/seed.local.js
