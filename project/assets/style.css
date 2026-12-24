@@ -169,38 +169,3 @@ canvas{max-width:100%}
 .month-row{display:flex;align-items:center;padding:12px 2px;border-bottom:1px solid rgba(120,100,60,.09);font-size:14px}
 .month-row:last-child{border-bottom:none}
 .month-row .mv{margin-left:auto;text-align:right}
-/* v4: dialog / wheel / refund subs / calendar */
-#dialog-mask{position:fixed;inset:0;z-index:80;background:rgba(52,40,20,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:81;width:min(88vw,380px);border-radius:26px;padding:22px 20px 16px;background:rgba(253,250,243,.86);backdrop-filter:blur(32px) saturate(1.8);-webkit-backdrop-filter:blur(32px) saturate(1.8);border:1px solid rgba(255,255,255,.92);box-shadow:0 24px 60px rgba(90,65,25,.36);animation:dlgIn .22s ease}
-@keyframes dlgIn{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.dlg-title{font-size:17.5px;font-weight:800;text-align:center;margin-bottom:8px}
-.dlg-msg{font-size:14.5px;color:#6d675c;text-align:center;line-height:1.55;margin-bottom:6px}
-.dlg-btns{display:flex;gap:10px;margin-top:16px}
-.dlg-btn{flex:1;padding:13px 0;border:none;border-radius:15px;font-size:15.5px;font-weight:700;font-family:inherit;background:rgba(120,110,90,.13);color:#3a372f}
-.dlg-btn.ok{background:linear-gradient(135deg,#ffb02e,#f57c1f);color:#fff;box-shadow:0 7px 18px rgba(245,124,31,.35)}
-.dlg-btn.danger{background:rgba(255,59,48,.14);color:#e0492f}
-.dlg-btn:active{transform:scale(.98);opacity:.9}
-.wheel-wrap{position:relative;display:flex;height:180px;margin-top:4px}
-.wheel-band{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:12px;background:rgba(255,176,46,.16);border:1px solid rgba(245,166,35,.3);pointer-events:none}
-.wheel-col{flex:1;height:180px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;-webkit-overflow-scrolling:touch}
-.wheel-col::-webkit-scrollbar{display:none}
-.wheel-pad{height:72px}
-.wheel-item{height:36px;line-height:36px;scroll-snap-align:center;font-size:14.5px;color:#b3a586;font-weight:600}
-.wheel-item.on{color:#1c1c1e;font-weight:800;font-size:16.5px}
-.refund-subs{margin:2px 0 8px 54px;border-left:2px solid rgba(52,199,89,.4);padding-left:10px}
-.refund-sub{display:flex;align-items:center;gap:7px;padding:7px 2px;font-size:12.5px;color:#6d675c;border-bottom:1px dashed rgba(120,100,60,.12)}
-.refund-sub:last-child{border-bottom:none}
-.refund-sub:active{background:rgba(52,199,89,.08);border-radius:10px}
-.refund-sub .rs-mid{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.refund-sub .rs-amt{color:#1f9d55;font-weight:700;flex:none}
-.refund-toggle{border:none;background:rgba(52,199,89,.14);color:#1f9d55;border-radius:9px;padding:2px 8px;font-size:11px;font-weight:700;font-family:inherit;margin-top:4px}
-.tx .amt-cny{font-size:11px;color:#a2947a;font-weight:600;margin-top:2px}
-.mini-btn{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.78);border-radius:10px;padding:5px 9px;font-size:12px;color:#6d675c;font-family:inherit;font-weight:600;flex:none}
-.mini-btn.danger{color:#e0492f}
-.mini-btn:active{background:rgba(255,176,46,.25)}
-.cal-day .lunar{font-size:9px;color:#b3a586;line-height:1.2;white-space:nowrap;overflow:hidden}
-.cal-day .hol.term{color:#2f9e6e}
-@keyframes calInLeft{from{opacity:.25;transform:translateX(46px)}to{opacity:1;transform:translateX(0)}}
-@keyframes calInRight{from{opacity:.25;transform:translateX(-46px)}to{opacity:1;transform:translateX(0)}}
-.cal-in-left{animation:calInLeft .28s ease}
-.cal-in-right{animation:calInRight .28s ease}

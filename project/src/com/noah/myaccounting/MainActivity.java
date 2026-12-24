@@ -43,8 +43,6 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
-        // allow the bundled page to fetch live FX rates (https) from file:// origin
-        s.setAllowUniversalAccessFromFileURLs(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(false);
@@ -91,12 +89,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // JS maintains the page stack / sheet state and the double-press-to-exit
-        // prompt; it returns 'handled' when it consumed the back press.
         webView.evaluateJavascript(
-                "(window.__onBack?window.__onBack():'exit')",
+                "(function(){var sh=document.getElementById('sheet');" +
+                "if(sh&&!sh.classList.contains('hidden')){closeSheet();return 'sheet';}return 'exit';})()",
                 value -> {
-                    if (value == null || value.contains("exit")) {
+                    if (value == null || !value.contains("sheet")) {
                         finish();
                     }
                 });
