@@ -1,4 +1,4 @@
-# 构建说明（v4 / 1.3-demo）
+# 构建说明（v3 / 1.2-demo）
 
 - 包名 `com.noah.myaccounting`，WebView 原生壳 + `project/assets/` 单页应用，数据存 localStorage（key `myacct_v1`）。
 - 构建：`bash build.sh`（需 JDK 17 + Android SDK build-tools 34 / platform android-34；手工 javac/d8/aapt2/zipalign/apksigner，无 Gradle）。
