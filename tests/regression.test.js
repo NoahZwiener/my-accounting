@@ -73,9 +73,9 @@ function createApp(opts = {}) {
   for (const id of [
     'app', 'tabbar', 'fab', 'sheet-mask', 'sheet',
     'picker-mask', 'picker', 'dialog-mask', 'dialog',
-    'toast', 'import-file'
+    'toast', 'import-file', 'icon-file'
   ]) {
-    const hidden = ['sheet-mask', 'sheet', 'picker-mask', 'picker', 'dialog-mask', 'dialog', 'toast', 'import-file'].includes(id);
+    const hidden = ['sheet-mask', 'sheet', 'picker-mask', 'picker', 'dialog-mask', 'dialog', 'toast', 'import-file', 'icon-file'].includes(id);
     elements.set(id, makeElement(id, hidden ? ['hidden'] : []));
   }
 
@@ -701,4 +701,88 @@ test('P1-10: formManualCat protects manual category, evalExpr rejects malformed 
   app.setElement('gf-target', gfTarget);
   app.run('saveGoalForm()');
   assert.equal(app.run("txById('save_g1').cat2"), '买房首付');
+});
+
+// ---------- 1.3.3续: 上传自定义图标 ----------
+test('uploaded icon: validIconImg, render priority, migrate sanitize, export roundtrip', () => {
+  const app = createApp();
+  const img = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+  assert.equal(app.run(`validIconImg(${JSON.stringify(img)})`), true);
+  assert.equal(app.run(`validIconImg('data:text/html;base64,PHNjcmlwdD4=')`), false);
+  assert.equal(app.run(`validIconImg('https://example.com/x.png')`), false);
+  assert.equal(app.run(`validIconImg('data:image/png;base64,' + 'A'.repeat(300000))`), false);
+  const html = app.run(`acctIconHtml({name:'测试',type:'储蓄账户',badge:'wechat',iconImg:${JSON.stringify(img)}})`);
+  assert.match(html, /acct-img/);
+  assert.match(html, /<img src="data:image\/png;base64,/);
+  // migrate: 非法 iconImg 被清掉，合法保留
+  app.run(`S.accounts[0].iconImg = ${JSON.stringify(img)}; S.accounts[1].iconImg = 'javascript:alert(1)'; S = migrate(S);`);
+  assert.equal(app.getState().accounts[0].iconImg, img);
+  assert.equal(app.getState().accounts[1].iconImg, '');
+  // 导出 JSON 含自定义图标，导入 migrate 可恢复
+  app.run('exportJSON()');
+  const saved = app.savedFiles[app.savedFiles.length - 1];
+  assert.ok(saved && saved.content.includes('data:image/png;base64,'), 'export should contain iconImg');
+  const restored = JSON.parse(saved.content);
+  assert.equal(restored.accounts[0].iconImg, img);
+  // 选择面板有上传入口，移除后回内置
+  app.run('openAccount(S.accounts[0].id)');
+  assert.match(app.elements.get('sheet').innerHTML, /上传图片/);
+  assert.match(app.elements.get('sheet').innerHTML, /移除，改用内置图标/);
+  app.run('removeAcctIconImg(true)');
+  assert.equal(app.run('acctForm.iconImg'), '');
+});
+
+// ---------- 1.3.3续: 攒一笔账户标注 ----------
+test('goal marks: percent of balance, segmented thin bar, over-balance cap, delete rollback', () => {
+  const app = createApp();
+  app.run(`
+    var a = S.accounts.filter(x => x.name === '银行账户')[0];
+    a.balances = {CNY: 10000}; a.balance = 10000; a.currency = 'CNY';
+    S.goals = [
+      {id:'g1',name:'买车目标',target:130000,icon:'🚗',color:'#f59a1d',allocations:[{account:'银行账户',amount:3200,currency:'CNY',txId:'sv1'}]},
+      {id:'g2',name:'旅行',target:20000,icon:'✈️',color:'#5b8def',allocations:[{account:'银行账户',amount:800,currency:'CNY',txId:'sv2'}]}
+    ];
+  `);
+  const html = app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='银行账户')[0])");
+  assert.match(html, /买车目标 ¥3,200\.00 · 占 32%/);
+  assert.match(html, /旅行 ¥800\.00 · 占 8%/);
+  assert.match(html, /goal-mark-bar/);
+  assert.match(html, /width:32\.00%/);
+  // 无标记账户不显示
+  assert.equal(app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='微信账户')[0])"), '');
+  // 超余额：条封顶 100%，文字标注超余额
+  app.run("S.goals[0].allocations[0].amount = 12800;");
+  const over = app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='银行账户')[0])");
+  assert.match(over, /占 128%（超余额）/);
+  assert.match(over, /width:100\.00%/);
+  // 攒一笔流水删除回滚标注（syncSaveAllocation dir=-1）
+  app.run(`
+    S.goals[0].allocations[0].amount = 3200;
+    syncSaveAllocation({type:'save',id:'sv1',goalId:'g1',account:'银行账户',amount:3200,currency:'CNY'}, -1);
+  `);
+  const after = app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='银行账户')[0])");
+  assert.doesNotMatch(after, /买车目标/);
+  assert.match(after, /旅行/);
+  // 资产页账户行带标注
+  app.run("go('assets')");
+  assert.match(app.elements.get('app').innerHTML, /goal-marks/);
+});
+
+// ---------- 1.3.3续: 资产页右上角入口 ----------
+test('assets topbar: fx and archived icon buttons, no fx card / archived module in body', () => {
+  const app = createApp();
+  app.run("go('assets')");
+  const html = app.elements.get('app').innerHTML;
+  assert.match(html, /topbar-actions/);
+  assert.match(html, /aria-label="实时汇率" onclick="go\('fx'\)"/);
+  assert.match(html, /aria-label="归档\/隐藏账户" onclick="go\('archived'\)"/);
+  assert.doesNotMatch(html, /<h3>💱 实时汇率/);
+  assert.doesNotMatch(html, /mod-card[^>]*go\('archived'\)/);
+  // 汇率页可打开且含汇率卡
+  app.run("go('fx')");
+  assert.match(app.elements.get('app').innerHTML, /实时汇率/);
+  assert.match(app.elements.get('app').innerHTML, /手动改汇率/);
+  // 归档页可打开
+  app.run("go('archived')");
+  assert.match(app.elements.get('app').innerHTML, /归档 \/ 隐藏账户/);
 });

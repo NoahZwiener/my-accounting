@@ -102,6 +102,10 @@ var ACCT_BADGES=[
  {g:'其他',id:'overseas',label:'境外账户',text:'外',color:'#5b8def',kind:'globe'},
  {g:'其他',id:'piggy',label:'储蓄罐',text:'存',color:'#e88bb0',kind:'pig'}
 ];
+function validIconImg(v){
+  return typeof v==='string'&&v.length<=260000&&
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
 function badgeById(id){
   if(!id)return null;
   if(String(id).indexOf('custom:')===0){
@@ -138,81 +142,82 @@ function badgeArt(b){
   function s(inner){return '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">'+inner+'</svg>';}
   function circ(fill,r){return '<circle cx="24" cy="24" r="'+(r||19)+'" fill="'+fill+'"/>';}
   function t(txt,size,fill,y,extra){return '<text x="24" y="'+(y||31)+'" text-anchor="middle" font-size="'+size+'" font-weight="800" fill="'+(fill||'#fff')+'" font-family="inherit" '+(extra||'')+'>'+esc(txt)+'</text>';}
+  function note(fill,dx,dy){return '<g transform="translate('+(dx||0)+' '+(dy||0)+')" fill="'+fill+'"><path d="M29 9v20.4c-1.8-1.4-4.1-2-6.5-1.7-4.3.5-7.5 3.7-7.5 7.2 0 3.9 3.7 7.1 8.2 7.1s8.3-3.2 8.3-7.1V18.2c2.2.4 4.2 1.6 5.7 3.4V12.2C34.8 10.3 32 9.2 29 9z"/></g>';}
   switch(b.id){
     /* ---- 平台 ---- */
-    case 'wechat':return s('<path d="M24 6c10 0 18 6.6 18 15 0 8.4-8 15-18 15-1.8 0-3.6-.2-5.2-.7L11 40l2-6.4C9.4 30.8 6 26.2 6 21 6 12.6 14 6 24 6z" fill="#07c160"/><path d="M14 24.5 L21.5 32 L35 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>');
-    case 'alipay':return s(circ('#1677ff')+t('支',21,'#fff',32,'font-style="italic"'));
-    case 'huabei':return s('<path d="M33 8a15 15 0 1 0 7 22" fill="none" stroke="#2f9bff" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="11" r="5" fill="#2f9bff"/><path d="M17 34q7-9 14 0" fill="none" stroke="#2f9bff" stroke-width="5" stroke-linecap="round"/>');
-    case 'jd':return s(circ('#e1251b')+t('JD',16,'#fff',30));
-    case 'digitalrmb':return s(circ('#d9232e')+'<path d="M14 15h20M14 21h20M24 15v18M17 15l7 9 7-9" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
-    case 'qqwallet':return s('<ellipse cx="24" cy="25" rx="13" ry="16" fill="#1c1c1e"/><ellipse cx="24" cy="29" rx="8.5" ry="11" fill="#fff"/><circle cx="19.5" cy="19" r="2.3" fill="#fff"/><circle cx="28.5" cy="19" r="2.3" fill="#fff"/><path d="M20.5 23.5h7L24 27z" fill="#f59a1d"/><path d="M12 30q12 7 24 0l-2 5q-10 5-20 0z" fill="#e0492f"/><path d="M15 41h7M27 41h7" stroke="#f59a1d" stroke-width="3.4" stroke-linecap="round"/>');
-    case 'meituan':return s('<path d="M9 38q3-19 15-26l5-7 3 8q8 4 6 13l-7 2 7 10h-9l-6-8-5 8z" fill="#f5b301"/><circle cx="31" cy="15" r="2" fill="#7a5200"/>');
-    case 'eleme':return s('<path d="M38 9a17 17 0 1 0 4 20" fill="none" stroke="#0097ff" stroke-width="6.5" stroke-linecap="round"/><path d="M17 24h13M20 31h10" stroke="#0097ff" stroke-width="4.5" stroke-linecap="round"/>');
-    case 'cmcc':return s('<path d="M7 17q9-9 17 0t17 0" fill="none" stroke="#2f7fc4" stroke-width="5.5" stroke-linecap="round"/><path d="M7 29q9-9 17 0t17 0" fill="none" stroke="#7ac74f" stroke-width="5.5" stroke-linecap="round"/>');
-    case 'ctcc':return s('<path d="M15 42q-5-24 14-32 16-7 18 5 2 11-13 11-11 0-10 10" fill="none" stroke="#1b4fa0" stroke-width="6" stroke-linecap="round"/>');
-    case 'cucc':return s('<path d="M24 6l7 9-7 7-7-7zM24 42l-7-9 7-7 7 7zM6 24l9-7 7 7-7 7zM42 24l-9 7-7-7 7-7z" fill="none" stroke="#e60012" stroke-width="3.6" stroke-linejoin="round"/>');
-    case 'sinopec':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#c8102e" stroke-width="3"/><path d="M17 38V12M23 38V10M29 38V14" stroke="#1c1c1e" stroke-width="3.4" stroke-linecap="round"/><path d="M14 34q10-8 20-2" fill="none" stroke="#c8102e" stroke-width="3.4" stroke-linecap="round"/>');
-    case 'petrochina':return s('<path d="M8 31a16 16 0 0 1 32 0z" fill="#ffb02e"/><path d="M24 6v7M10 11l5 6M38 11l-5 6" stroke="#ffb02e" stroke-width="4.5" stroke-linecap="round"/><path d="M7 32h34l-4 9H11z" fill="#e31837"/>');
-    case 'sgcc':return s(circ('#007a6e')+'<circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 24h26M14 16h20M14 32h20" stroke="#fff" stroke-width="2.2" fill="none"/>');
-    case 'lingqiantong':return s('<path d="M13 10h22l8 11-19 19L5 21z" fill="#f5a623"/><path d="M5 21h38M24 40L16 21l8-11 8 11z" fill="none" stroke="#fff" stroke-width="2.2"/>');
-    case 'licaitong':return s('<path d="M24 5q14 17 14 27a14 14 0 1 1-28 0Q10 22 24 5z" fill="#2f9be8"/><circle cx="24" cy="32" r="4.6" fill="#fff"/>');
-    case 'yuebao':return s('<path d="M5 26q13-13 28-9l11-7q-3 9 0 16l-11-6q-15 5-28 6z" fill="#ff6a2b"/><circle cx="35" cy="13" r="5" fill="#ffb02e"/><circle cx="16" cy="24" r="2.6" fill="#fff"/>');
-    case 'douyin':return s(circ('#161823')+'<path d="M20 34V15l15-3.5V29" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="34" r="5.5" fill="#25f4ee"/><circle cx="30.5" cy="29" r="5.5" fill="#fe2c55"/>');
-    case 'medical':return s('<rect x="5" y="13" width="38" height="22" rx="4" fill="#e8f3fb"/>'+t('CHS',14,'#1b7fc1',27)+t('中国医疗保障',6.5,'#1b7fc1',35));
-    case 'xiaobao':return s('<path d="M17 12q7-7 14 0l3 8q7 6 4 14-3 9-14 9T10 34q-3-8 4-14z" fill="#ff7a45"/><circle cx="24" cy="30" r="5.5" fill="#fff"/><path d="M24 6l2 5-5-2 5-1z" fill="#ffb02e"/>');
-    case 'qinmifu':return s('<path d="M18 38Q6 29 11 19q4-7 12-2 1.5 1 1.5 4 0-3 1.5-4 8-5 12 2 5 10-7 19l-6.5 4.5z" fill="#ff6a2b"/><path d="M30 40q-8-6-5-13 2-5 8-2" fill="#ff9a3d"/>');
-    case 'housingfund':return s('<path d="M24 6l16 14-6 2v18H14V22l-6-2z" fill="#c8102e"/><path d="M19 40V28h10v12" fill="#fff"/>');
-    case 'xiaojinguan':return s('<ellipse cx="23" cy="28" rx="16" ry="12.5" fill="none" stroke="#c9a227" stroke-width="3.4"/><circle cx="37" cy="27" r="5.5" fill="none" stroke="#c9a227" stroke-width="3.2"/><circle cx="17" cy="25" r="2.2" fill="#c9a227"/><path d="M15 17q2-5 7-4" stroke="#c9a227" stroke-width="3.6" fill="none" stroke-linecap="round"/>');
-    case 'baitiao':return s(circ('#e1251b')+t('京东',12,'#fff',23)+t('白条',12,'#fff',37));
-    case 'douyinpay':return s(circ('#00b8a9')+'<path d="M20 34V15l15-3.5V29" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="34" r="5.5" fill="#fff"/><circle cx="30.5" cy="29" r="5.5" fill="#fff"/>');
-    case 'taobao':return s(circ('#ff5000')+t('淘',20));
-    case 'tmall':return s(circ('#e60023')+'<circle cx="24" cy="27" r="11" fill="#fff"/><path d="M15 20l-2-8 8 4M33 20l2-8-8 4" fill="#fff"/><circle cx="20" cy="26" r="1.9" fill="#e60023"/><circle cx="28" cy="26" r="1.9" fill="#e60023"/>');
-    case 'pdd':return s(circ('#e02e24')+t('拼',20));
-    case 'xianyu':return s(circ('#f5c518')+'<path d="M9 26q10-10 22-7l9-6q-2 8 0 14l-9-5q-12 4-22 4z" fill="#fff"/><circle cx="17" cy="24" r="2.2" fill="#f5c518"/>');
-    case 'vipshop':return s(circ('#e4007f')+t('唯',20));
-    case 'suning':return s(circ('#f7b500')+t('宁',20,'#7a5200'));
-    case 'kuaishou':return s(circ('#ff4906')+'<path d="M20 15l14 9-14 9z" fill="#fff"/>');
-    case 'dewu':return s(circ('#00c2a8')+t('得',20));
-    case 'xiaohongshu':return s('<rect x="7" y="7" width="34" height="34" rx="10" fill="#ff2442"/>'+t('红',20));
-    case 'unionpay':return s(circ('#d9232e')+'<path d="M14 34a9 9 0 0 1 1-18 12 12 0 0 1 23 3 8 8 0 0 1-2 15z" fill="#fff"/>');
-    case 'applepay':return s(circ('#111')+t('Pay',13));
-    case 'cash':return s(circ('#34c759')+t('¥',20));
+    case 'wechat':return s('<path d="M24 4.5C34.5 4.5 43 11.9 43 21c0 9.1-8.5 16.5-19 16.5-2.1 0-4.1-.3-6-.9L9.5 42l2.3-7.2C8.1 31.9 5 26.8 5 21 5 11.9 13.5 4.5 24 4.5z" fill="#07c160"/><path d="M13.8 22.2 20.8 29.6 34.5 13.2" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>');
+    case 'alipay':return s(circ('#1677ff')+t('支',22,'#fff',32,'font-style="italic"'));
+    case 'huabei':return s('<path d="M36.5 7.5A17.5 17.5 0 1 0 42 27" fill="none" stroke="#2f9bff" stroke-width="6.8" stroke-linecap="round"/><circle cx="37" cy="9" r="5.6" fill="#2f9bff"/><path d="M13.5 36.5q10.5-13 21-3" fill="none" stroke="#2f9bff" stroke-width="6" stroke-linecap="round"/>');
+    case 'jd':return s(circ('#e1251b')+t('JD',17,'#fff',30,'font-style="italic" letter-spacing="-1"'));
+    case 'digitalrmb':return s(circ('#d9232e')+'<path d="M14.5 11.5 24 23l9.5-11.5M24 23v14.5M14 26.5h20M14 31.5h20" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
+    case 'qqwallet':return s('<ellipse cx="17" cy="43.5" rx="6" ry="2.6" fill="#f59a1d"/><ellipse cx="31" cy="43.5" rx="6" ry="2.6" fill="#f59a1d"/><path d="M10 22q-4 8-1 15l5-3zM38 22q4 8 1 15l-5-3z" fill="#1c1c1e"/><ellipse cx="24" cy="24" rx="14.5" ry="18.5" fill="#1c1c1e"/><ellipse cx="24" cy="33" rx="8.6" ry="10.5" fill="#fff"/><ellipse cx="24" cy="17.5" rx="9.6" ry="8.6" fill="#fff"/><circle cx="20" cy="16.5" r="2.1" fill="#1c1c1e"/><circle cx="28" cy="16.5" r="2.1" fill="#1c1c1e"/><circle cx="20.7" cy="15.8" r=".7" fill="#fff"/><circle cx="28.7" cy="15.8" r=".7" fill="#fff"/><path d="M20.8 20.2h6.4L24 23.6z" fill="#f59a1d"/><path d="M11.5 26.5q12.5 6.5 25 0l-1.6 5.4q-10.9 5-21.8 0z" fill="#e0492f"/><path d="M31 30.5l5.5 8-5 .8-2.8-6.4z" fill="#c93a26"/>');
+    case 'meituan':return s('<path d="M37 5.5 39.8 1.8l.8 5.2q5.4 1.8 5 6.8l-6 1.4q2.2 5.2-1.2 9.6l7.8 13.4h-7l-7.6-9.4q-5.4 2.4-9.8-.4L17.4 40H9.6l5.8-13.8Q9 23.4 10.8 17.6q1.8-5.4 9.6-6.8l9.8-3.4q3.4-2.6 6.8-1.9z" fill="#ffc300"/><path d="M15.4 26.2q-6.4 2.2-11.4 9.6l3.4 2q4.6-6.4 9.6-8.4z" fill="#ffc300"/><circle cx="40" cy="11.8" r="1.8" fill="#6b4e00"/>');
+    case 'eleme':return s(t('e',38,'#0097ff',37,'font-style="italic"'));
+    case 'cmcc':return s('<path d="M7 20q17-13 34-4" fill="none" stroke="#2f7fc4" stroke-width="5.6" stroke-linecap="round"/><path d="M7 29q17-13 34-4" fill="none" stroke="#7ac74f" stroke-width="5.6" stroke-linecap="round"/><path d="M10 38q15-11 31-4" fill="none" stroke="#2f7fc4" stroke-width="5.6" stroke-linecap="round"/>');
+    case 'ctcc':return s('<path d="M13.5 43q-6-25 13-34.5Q42 1.5 45 12q2.6 9.5-11 12.5-11 2.4-10.5 12" fill="none" stroke="#1b4fa0" stroke-width="6.4" stroke-linecap="round"/><path d="M23.5 36.5q8 3 15-2" fill="none" stroke="#1b4fa0" stroke-width="5.6" stroke-linecap="round"/>');
+    case 'cucc':return s('<g fill="none" stroke="#e60012" stroke-width="3.8"><rect x="15" y="15" width="18" height="18" rx="3" transform="rotate(45 24 24)"/><rect x="18.5" y="18.5" width="11" height="11" rx="2" transform="rotate(45 24 24)"/><circle cx="24" cy="8.5" r="4"/><circle cx="24" cy="39.5" r="4"/><circle cx="8.5" cy="24" r="4"/><circle cx="39.5" cy="24" r="4"/></g>');
+    case 'sinopec':return s('<circle cx="24" cy="24" r="18.5" fill="none" stroke="#c8102e" stroke-width="2.6"/><path d="M15.5 37V13M20.5 37V11M25.5 37V13" stroke="#1c1c1e" stroke-width="3.2" stroke-linecap="round"/><path d="M12 33.5q12-9 24-3" fill="none" stroke="#c8102e" stroke-width="3.2" stroke-linecap="round"/><text x="31" y="21" font-family="inherit" font-size="6" font-weight="700" fill="#c8102e">中国</text><text x="31" y="29" font-family="inherit" font-size="6" font-weight="700" fill="#c8102e">石化</text>');
+    case 'petrochina':return s('<path d="M7 30.5a17 15 0 0 1 34 0z" fill="#ffb02e"/><path d="M24 30.5 24 15M24 30.5 13 19M24 30.5 35 19M24 30.5 8.5 26M24 30.5 39.5 26" stroke="#fff" stroke-width="2.4"/><path d="M6.5 31.5h35l-4.5 10H11z" fill="#e31837"/>');
+    case 'sgcc':return s(circ('#007a6e')+'<circle cx="24" cy="24" r="14.5" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="24" cy="24" rx="6.5" ry="14.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M9.5 24h29M12.5 15.5h23M12.5 32.5h23" stroke="#fff" stroke-width="2" fill="none"/><path d="M13 35q11-7 22-14" stroke="#7fd1c0" stroke-width="2.6" fill="none"/>');
+    case 'lingqiantong':return s('<path d="M14 8.5h20l9 12L24 41.5 5 20.5z" fill="#f7b500"/><path d="M14 8.5h20l4.5 6h-29z" fill="#ffd34d"/><path d="M5 20.5h38M24 41.5 15.5 20.5 24 8.5l8.5 12z" fill="none" stroke="#fff" stroke-width="2.2"/>');
+    case 'licaitong':return s('<path d="M24 4.5q15 17.5 15 28a15 15 0 1 1-30 0q0-10.5 15-28z" fill="#2f9be8"/><path d="M24 24.5l6.5 6.5L24 37.5l-6.5-6.5z" fill="#fff"/><circle cx="24" cy="31" r="2.6" fill="#2f9be8"/>');
+    case 'yuebao':return s('<circle cx="34" cy="11" r="6" fill="#ffb02e"/><path d="M4 29q12-14 27-11l13-8q-3.5 10 0 19l-13-6.5Q17 28 4 29z" fill="#ff6a2b"/><path d="M10 33q10 5 21 1" fill="none" stroke="#ff8a4d" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="25.5" r="2.7" fill="#fff"/>');
+    case 'douyin':return s(circ('#161823')+note('#25f4ee',-1.6,1.2)+note('#fe2c55',1.6,-1.2)+note('#fff',0,0));
+    case 'medical':return s(t('CHS',17,'#1b7fc1',25,'font-style="italic" letter-spacing="1"')+t('中国医疗保障',7.5,'#1b7fc1',36));
+    case 'xiaobao':return s('<path d="M24 3.5l1.8 4.6L30.5 10l-4.7 1.8L24 16.5l-1.8-4.7L17.5 10l4.7-1.9z" fill="#ffb02e"/><path d="M16.5 15q7.5-5 15 0l2.5 6.5q6.5 5.5 3.8 13.2Q34.8 43 24 43t-13.8-8.3q-2.7-7.7 3.8-13.2z" fill="#ff7a45"/><circle cx="24" cy="32" r="6" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="24" cy="32" r="2.2" fill="#fff"/>');
+    case 'qinmifu':return s('<path d="M16 39Q3.5 30 7.8 20.2q3.2-7.2 10.7-3.4 1.8 1 2.5 3 .7-2 2.5-3 7.5-3.8 10.7 3.4Q38.5 30 26 39l-5 3.6z" fill="#ff6a2b"/><path d="M33.5 42.5q-10-6.8-6.8-15 2.4-6.2 9.4-3.8 1.6.7 2.2 2.4.6-1.7 2.2-2.4 1.8-.6 3.4-.2" fill="none" stroke="#ff9a3d" stroke-width="4.4" stroke-linecap="round"/>');
+    case 'housingfund':return s('<path d="M24 5.5 43 22.5l-6.5.8V42h-7.5V29.5H19V42h-7.5V23.3L5 22.5z" fill="#c8102e"/><path d="M24 13.5 34 22h-5.5v6h-9v-6H14z" fill="#fff"/>');
+    case 'xiaojinguan':return s('<g fill="none" stroke="#c9a227" stroke-width="3.3"><ellipse cx="22.5" cy="28.5" rx="15.5" ry="12"/><circle cx="37.5" cy="28" r="5.6"/><path d="M14 18.5q1-6 7.5-5.5M16 40v4M30 40v4"/></g><circle cx="16" cy="25.5" r="2.2" fill="#c9a227"/><path d="M20 17.5h9" stroke="#c9a227" stroke-width="3.4" stroke-linecap="round"/>');
+    case 'baitiao':return s(circ('#e1251b')+t('京东',12.5,'#fff',23)+t('白条',12.5,'#fff',37));
+    case 'douyinpay':return s(circ('#00b8a9')+note('#fff',0,0));
+    case 'taobao':return s(circ('#ff5000')+t('淘',21));
+    case 'tmall':return s(circ('#e60023')+'<circle cx="24" cy="27.5" r="11" fill="#fff"/><path d="M15 20.5 13 11l8.5 4.5M33 20.5 35 11l-8.5 4.5" fill="#fff"/><circle cx="20" cy="26.5" r="1.9" fill="#e60023"/><circle cx="28" cy="26.5" r="1.9" fill="#e60023"/><path d="M21 32q3 2.4 6 0" fill="none" stroke="#e60023" stroke-width="2.2" stroke-linecap="round"/>');
+    case 'pdd':return s(circ('#e02e24')+t('拼',21));
+    case 'xianyu':return s(circ('#f5c518')+'<path d="M8 27q11-11 23-8l9.5-6.5q-2.5 8.5 0 15L31 22q-12 5-23 5z" fill="#fff"/><circle cx="16.5" cy="24.5" r="2.3" fill="#f5c518"/>');
+    case 'vipshop':return s(circ('#e4007f')+t('唯',21));
+    case 'suning':return s(circ('#f7b500')+t('宁',21,'#7a5200'));
+    case 'kuaishou':return s(circ('#ff4906')+'<path d="M19.5 14.5 34.5 24l-15 9.5z" fill="#fff"/>');
+    case 'dewu':return s(circ('#00c2a8')+t('得',21));
+    case 'xiaohongshu':return s('<rect x="6.5" y="6.5" width="35" height="35" rx="10" fill="#ff2442"/>'+t('红',21));
+    case 'unionpay':return s(circ('#d9232e')+'<path d="M13.5 34.5a9.5 9.5 0 0 1 1.5-19 12.5 12.5 0 0 1 23.5 3.5 8.5 8.5 0 0 1-2.5 15.5z" fill="#fff"/>');
+    case 'applepay':return s(circ('#111')+t('Pay',13.5));
+    case 'cash':return s(circ('#34c759')+t('¥',21));
     /* ---- 银行 ---- */
-    case 'citic':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#c8102e" stroke-width="3.4"/><path d="M15 12v24M20.5 10v28M26 10v28M31.5 12v24" stroke="#c8102e" stroke-width="3.2"/>');
-    case 'ceb':return s(t('E',19,'#f5b301',30)+'<text x="31" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#6c2bd9">ank</text>');
-    case 'abc':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#009174" stroke-width="3.6"/><path d="M24 12v24M15 20h18M17 34h14" stroke="#009174" stroke-width="3.6" stroke-linecap="round"/>');
-    case 'ccb':return s('<path d="M38 13a17 17 0 1 0 0 22" fill="none" stroke="#005baa" stroke-width="7" stroke-linecap="round"/><path d="M24 17l8 7-8 7-8-7z" fill="#005baa"/>');
-    case 'psbc':return s('<path d="M10 38V14l12 8V12l8 6v-6l8 8v18H28V24l-8 5V19l-8 5v14z" fill="#007a3d"/>');
-    case 'boc':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#a71e32" stroke-width="3.8"/><rect x="17" y="17" width="14" height="14" fill="none" stroke="#a71e32" stroke-width="3.6"/><path d="M24 10v7M24 31v7" stroke="#a71e32" stroke-width="3.6"/>');
-    case 'bocom':return s('<path d="M32 8a15 15 0 1 0 8 24" fill="none" stroke="#003a8c" stroke-width="6.5" stroke-linecap="round"/><circle cx="27" cy="27" r="6" fill="#003a8c"/>');
-    case 'cmbc':return s('<path d="M10 32q14-20 28-16-6 12-20 14 12 2 18 8-14 4-26-6z" fill="#007a87"/><path d="M12 18q12-8 24-4" fill="none" stroke="#7ac74f" stroke-width="4" stroke-linecap="round"/>');
-    case 'spdb':return s('<path d="M14 38V16q0-6 7-6t7 7q0 8-9 8h9v13" fill="none" stroke="#004b8d" stroke-width="5.5" stroke-linecap="round"/><path d="M34 38V22q0-8-8-10" fill="none" stroke="#004b8d" stroke-width="5.5" stroke-linecap="round"/>');
-    case 'cib':return s('<ellipse cx="24" cy="24" rx="19" ry="12" fill="none" stroke="#004ea2" stroke-width="4.5"/><circle cx="24" cy="24" r="5.5" fill="#004ea2"/>');
-    case 'pingan':return s('<rect x="5" y="15" width="38" height="18" rx="3" fill="#f26522"/>'+t('中国平安',10,'#fff',28));
-    case 'icbc':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#c7000b" stroke-width="3.8"/><path d="M15 16h18M15 32h18M24 16v16M18 24h12" stroke="#c7000b" stroke-width="3.6" stroke-linecap="round"/>');
-    case 'cgb':return s('<path d="M24 7l17 34H30L24 27l-6 14H7z" fill="#c8102e"/>');
-    case 'cmb':return s(circ('#d32f2f')+'<path d="M11 34L19 16l5 10 5-10 8 18h-7l-6-11-6 11z" fill="#fff"/>');
-    case 'mybank':return s('<path d="M8 40V10l16 14L40 10v30H30V24L24 30l-6-6v16z" fill="#1677ff"/>');
-    case 'hxb':return s(circ('#d22630')+t('华',19));
-    case 'bob':return s(circ('#c8102e')+t('京',19));
-    case 'bosh':return s(circ('#b08d3e')+t('沪',19));
-    case 'nbcb':return s(circ('#f26522')+t('甬',19));
-    case 'jsb':return s(circ('#005bac')+t('苏',19));
-    case 'czb':return s(circ('#a6192e')+t('浙',19));
-    case 'cbhb':return s(circ('#00539b')+t('渤',19));
-    case 'hfb':return s(circ('#8a6d3b')+t('恒',19));
-    case 'hsbc':return s('<path d="M8 12h32L24 24zM8 36h32L24 24z" fill="#db0011"/>');
+    case 'citic':return s('<defs><clipPath id="citicClip"><circle cx="24" cy="24" r="19"/></clipPath></defs>'+circ('#c8102e')+'<g clip-path="url(#citicClip)" fill="#fff"><rect x="9" y="4" width="2.7" height="40"/><rect x="14.5" y="4" width="2.7" height="40"/><rect x="20" y="4" width="2.7" height="40"/><rect x="25.5" y="4" width="2.7" height="40"/><rect x="31" y="4" width="2.7" height="40"/><rect x="36.5" y="4" width="2.7" height="40"/></g><path d="M24 17l5 7-5 7-5-7z" fill="#c8102e"/>');
+    case 'ceb':return s('<text x="11" y="31" text-anchor="middle" font-size="17" font-weight="800" font-style="italic" fill="#f5b301">E</text><text x="30" y="31" text-anchor="middle" font-size="15" font-weight="800" font-style="italic" fill="#6c2bd9">Bank</text>');
+    case 'abc':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#009174" stroke-width="3.8"/><path d="M24 11v26M16.5 34.5h15" stroke="#009174" stroke-width="3.8" stroke-linecap="round"/><path d="M15 16.5q9 6.5 18 0M15 24.5q9 6.5 18 0" fill="none" stroke="#009174" stroke-width="3.2"/>');
+    case 'ccb':return s('<path d="M39.5 12.5a17.5 17.5 0 1 0 0 23" fill="none" stroke="#005baa" stroke-width="7.5" stroke-linecap="round"/><path d="M25 16.5l8.5 7.5L25 31.5l-8.5-7.5z" fill="#005baa"/>');
+    case 'psbc':return s('<path d="M8 42V13l11 8.5V11l7.5 6V11l7.5 6.5V42h-9V25.5l-7.5 5V20l-7.5 5.5V42z" fill="#007a3d"/>');
+    case 'boc':return s('<circle cx="24" cy="24" r="18" fill="none" stroke="#a71e32" stroke-width="4"/><rect x="17.5" y="17.5" width="13" height="13" fill="none" stroke="#a71e32" stroke-width="3.8"/><path d="M24 6.5v11M24 30.5v11" stroke="#a71e32" stroke-width="4"/>');
+    case 'bocom':return s('<path d="M33 7.5a16.5 16.5 0 1 0 9 25" fill="none" stroke="#003a8c" stroke-width="7" stroke-linecap="round"/><circle cx="27.5" cy="27.5" r="6.4" fill="#003a8c"/>');
+    case 'cmbc':return s('<path d="M9 33.5q15-21 30-17-6.5 12.5-21 15 12.5 1.5 19 8.5-15 4.5-28-6.5z" fill="#007a87"/><path d="M10.5 17.5q13.5-9 27-4.5" fill="none" stroke="#7ac74f" stroke-width="4.6" stroke-linecap="round"/>');
+    case 'spdb':return s(t('pd',27,'#004b8d',34,'font-style="italic" letter-spacing="-3"'));
+    case 'cib':return s('<ellipse cx="24" cy="25" rx="19.5" ry="12.5" fill="none" stroke="#004ea2" stroke-width="4.8"/><circle cx="24" cy="25" r="5.8" fill="#004ea2"/><path d="M10 15q14-8 28 0" fill="none" stroke="#004ea2" stroke-width="3.6" stroke-linecap="round"/>');
+    case 'pingan':return s('<rect x="2.5" y="14.5" width="43" height="19" rx="3.5" fill="#f26522"/>'+t('中国平安',9.5,'#fff',28));
+    case 'icbc':return s('<circle cx="24" cy="24" r="18.5" fill="none" stroke="#c7000b" stroke-width="3.6"/><path d="M15.5 15.5h17M15.5 32.5h17M18.5 24h11M24 15.5v17M15.5 15.5v6M32.5 15.5v6M15.5 26.5v6M32.5 26.5v6" stroke="#c7000b" stroke-width="3.4" stroke-linecap="round"/>');
+    case 'cgb':return s('<path d="M24 6.5 42 41.5H31L24 26.5l-7 15H6z" fill="#c8102e"/><path d="M24 6.5 31 41.5h-4.5L24 26.5z" fill="#8f0d20"/>');
+    case 'cmb':return s(circ('#d32f2f')+'<path d="M10.5 35 18.5 15l5.5 10.5L29.5 15l8 20h-7.2l-6.3-12-6.3 12z" fill="#fff"/>');
+    case 'mybank':return s('<path d="M7.5 41V9.5L24 24 40.5 9.5V41H30.5V24.5L24 31l-6.5-6.5V41z" fill="#1677ff"/>');
+    case 'hxb':return s(circ('#d22630')+t('华',20));
+    case 'bob':return s(circ('#c8102e')+t('京',20));
+    case 'bosh':return s(circ('#b08d3e')+t('沪',20));
+    case 'nbcb':return s(circ('#f26522')+t('甬',20));
+    case 'jsb':return s(circ('#005bac')+t('苏',20));
+    case 'czb':return s(circ('#a6192e')+t('浙',20));
+    case 'cbhb':return s(circ('#00539b')+t('渤',20));
+    case 'hfb':return s(circ('#8a6d3b')+t('恒',20));
+    case 'hsbc':return s('<path d="M7 11.5h34L24 24zM7 36.5h34L24 24z" fill="#db0011"/>');
     /* ---- 其他 ---- */
-    case 'card':return s('<rect x="5" y="12" width="38" height="25" rx="5" fill="#5aa9e9"/><rect x="5" y="19" width="38" height="5.5" fill="#fff" opacity=".85"/><rect x="11" y="29" width="10" height="4" rx="2" fill="#fff"/>');
-    case 'credit':return s('<rect x="15" y="8" width="30" height="21" rx="5" fill="#a8c8be"/><rect x="4" y="16" width="30" height="21" rx="5" fill="#7fb3a8"/><rect x="4" y="22" width="30" height="5" fill="#fff" opacity=".85"/>');
-    case 'mealcard':return s('<path d="M7 28a17 12 0 0 0 34 0z" fill="#7fbf3f"/><path d="M12 25q3-8 9-5 2-7 8-4 7-2 8 9" fill="none" stroke="#7fbf3f" stroke-width="4" stroke-linecap="round"/>');
-    case 'wealth':return s('<path d="M17 12q7-7 14 0l3 8q7 6 4 14-3 9-14 9T10 34q-3-8 4-14z" fill="#ff8a1e"/><circle cx="24" cy="30" r="5.5" fill="#fff"/>');
-    case 'vipcard':return s('<rect x="5" y="12" width="38" height="25" rx="6" fill="#f2795c"/>'+t('VIP',13,'#fff',30));
-    case 'ecard':return s('<rect x="5" y="12" width="38" height="25" rx="6" fill="#f5a623"/><path d="M27 15L16 27h7l-3 9L32 23h-7z" fill="#fff"/>');
-    case 'buscard':return s('<rect x="5" y="10" width="38" height="28" rx="6" fill="#e8604c"/><path d="M12 19h18M12 26h18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'+t('公',11,'#fff',34));
-    case 'transit':return s('<rect x="9" y="7" width="30" height="28" rx="7" fill="#2ec4b6"/><rect x="14" y="13" width="20" height="10" rx="2" fill="#fff"/><circle cx="17" cy="30" r="2.8" fill="#fff"/><circle cx="31" cy="30" r="2.8" fill="#fff"/>');
-    case 'overseas':return s(circ('#5b8def')+'<circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 24h26" stroke="#fff" stroke-width="2.2"/>');
-    case 'piggy':return s('<ellipse cx="23" cy="28" rx="16" ry="12.5" fill="#e88bb0"/><circle cx="37" cy="27" r="5.5" fill="#e88bb0"/><circle cx="17" cy="25" r="2.2" fill="#fff"/>');
+    case 'card':return s('<rect x="4.5" y="11.5" width="39" height="26" rx="5.5" fill="#5aa9e9"/><rect x="4.5" y="18.5" width="39" height="5.5" fill="#fff" opacity=".9"/><rect x="10.5" y="29" width="11" height="4.2" rx="2.1" fill="#fff"/>');
+    case 'credit':return s('<rect x="15.5" y="7.5" width="29" height="21" rx="5" fill="#a8c8be"/><rect x="3.5" y="15.5" width="29" height="21" rx="5" fill="#7fb3a8"/><rect x="3.5" y="21.5" width="29" height="5" fill="#fff" opacity=".9"/><rect x="8.5" y="30" width="9" height="3.6" rx="1.8" fill="#fff"/>');
+    case 'mealcard':return s('<path d="M6.5 28.5a17.5 12.5 0 0 0 35 0z" fill="#7fbf3f"/><path d="M11 25.5q3-9 10-6 2-8 9-5 8-2.5 9.5 11" fill="none" stroke="#7fbf3f" stroke-width="4.4" stroke-linecap="round"/><path d="M14 33.5h20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>');
+    case 'wealth':return s('<path d="M16.5 13.5q7.5-6 15 0l2.5 6.5q6.5 5.5 3.8 13.2Q34.8 42 24 42t-13.8-8.8q-2.7-7.7 3.8-13.2z" fill="#ff8a1e"/><circle cx="24" cy="31" r="6" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="24" cy="31" r="2.2" fill="#fff"/>');
+    case 'vipcard':return s('<rect x="4.5" y="11.5" width="39" height="26" rx="6.5" fill="#f2795c"/><rect x="4.5" y="17" width="39" height="4.5" fill="#fff" opacity=".55"/>'+t('VIP',13.5,'#fff',32));
+    case 'ecard':return s('<rect x="4.5" y="11.5" width="39" height="26" rx="6.5" fill="#f5a623"/><rect x="4.5" y="17" width="39" height="4.5" fill="#fff" opacity=".55"/><path d="M27.5 14.5 15.5 27.5h7.2l-3.2 9.5L32 23.5h-7.2z" fill="#fff"/>');
+    case 'buscard':return s('<rect x="4.5" y="9.5" width="39" height="29" rx="6.5" fill="#e8604c"/><path d="M11.5 18.5h19M11.5 25.5h19" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>'+t('公',11.5,'#fff',36));
+    case 'transit':return s('<rect x="8.5" y="6.5" width="31" height="29" rx="7.5" fill="#2ec4b6"/><rect x="13.5" y="12.5" width="21" height="10.5" rx="2.5" fill="#fff"/><circle cx="16.5" cy="30" r="3" fill="#fff"/><circle cx="31.5" cy="30" r="3" fill="#fff"/>');
+    case 'overseas':return s(circ('#5b8def')+'<circle cx="24" cy="24" r="13.5" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6.2" ry="13.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M10.5 24h27M13.5 15.5h21M13.5 32.5h21" stroke="#fff" stroke-width="2.2" fill="none"/>');
+    case 'piggy':return s('<ellipse cx="22.5" cy="28.5" rx="15.5" ry="12" fill="#e88bb0"/><circle cx="37.5" cy="28" r="5.6" fill="#e88bb0"/><circle cx="16" cy="25.5" r="2.2" fill="#fff"/><path d="M14 18.5q1-6 7.5-5.5" fill="none" stroke="#e88bb0" stroke-width="4" stroke-linecap="round"/>');
     default:
       if(String(b.id).indexOf('custom:')===0)return s(circ(c)+t(b.text,b.text.length>1?15:20));
       return s(circ(c)+t(b.text,b.text.length>2?12:(b.text.length>1?16:20)));
@@ -436,6 +441,7 @@ function migrate(s){
   if(!s.fx.updatedAt)s.fx.updatedAt=0;
   s.accounts.forEach(function(a){
     if(a.icon===undefined)a.icon='';if(a.color===undefined)a.color='';
+    if(!validIconImg(a.iconImg))a.iconImg='';
     if(a.badge===undefined)a.badge=badgeForName(a.name);
     if(a.rate===undefined)a.rate=1;if(a.limit===undefined)a.limit=0;
     if(a.include===undefined)a.include=true;
@@ -903,7 +909,7 @@ window.__onBack=function(){
 function render(){
   refreshRefundMap();
   document.body.className='theme-'+((S.settings&&S.settings.theme)||'warm');
-  var tabOf={home:'home',list:'home',calendar:'calendar',stats:'calendar',assets:'assets',acctManage:'assets',acctDetail:'assets',loans:'assets',reimburse:'assets',invest:'assets',deposits:'assets',archived:'assets',subs:'assets',mine:'mine',goals:'mine',dataManage:'mine'};
+  var tabOf={home:'home',list:'home',calendar:'calendar',stats:'calendar',assets:'assets',acctManage:'assets',acctDetail:'assets',loans:'assets',reimburse:'assets',invest:'assets',deposits:'assets',archived:'assets',fx:'assets',subs:'assets',mine:'mine',goals:'mine',dataManage:'mine'};
   var cur=tabOf[view]||'home';
   var tabs=[['home','🏛️','首页'],['calendar','📅','日历'],['assets','👛','资产'],['mine','👤','我的']];
   $('tabbar').innerHTML=tabs.map(function(t){
@@ -921,6 +927,7 @@ function render(){
   else if(view==='invest')renderInvest();
   else if(view==='deposits')renderDeposits();
   else if(view==='archived')renderArchived();
+  else if(view==='fx')renderFxPage();
   else if(view==='goals')renderGoals();
   else if(view==='subs')renderSubs();
   else if(view==='mine')renderMine();
@@ -1656,8 +1663,11 @@ function netWorth(){
 }
 var ACCT_TYPE_COLOR={'储蓄账户':'#e0492f','信贷账户':'#5aa9e9','投资理财':'#f59a1d','充值账户':'#34c759','境外账户':'#5b8def'};
 function acctIconHtml(a,size){
-  var badge=a.badge?badgeById(a.badge):null;
   var cls='ic acct-badge'+(size==='sm'?' sm':'');
+  if(validIconImg(a.iconImg)){
+    return '<div class="'+cls+' acct-img"><img src="'+esc(a.iconImg)+'" alt=""></div>';
+  }
+  var badge=a.badge?badgeById(a.badge):null;
   if(badge){
     return '<div class="'+cls+' badge-art"><span class="badge-svg">'+badgeArt(badge)+'</span></div>';
   }
@@ -1686,7 +1696,7 @@ function badgeGridHtml(isEdit){
 }
 function pickBadge(id,isEdit){
   var b=badgeById(id);
-  acctForm.badge=id;acctForm._iconChosen=false;if(b)acctForm.color=b.color;
+  acctForm.badge=id;acctForm.iconImg='';acctForm._iconChosen=false;if(b)acctForm.color=b.color;
   if(b&&!acctForm.name)acctForm.name=b.label;
   syncAcctForm();drawAccountForm(isEdit);
 }
@@ -1703,22 +1713,95 @@ function customBadge(isEdit){
       var t=document.getElementById('dlg-badge-text').value.replace(/:/g,'').trim().slice(0,2);
       if(!t){toast('请填写头像文字');return false;}
       acctForm.badge='custom:'+t+':'+safeColor(window._customBadgeColor,'#f59a1d');
+      acctForm.iconImg='';
       acctForm.color=safeColor(window._customBadgeColor,'#f59a1d');
       acctForm._iconChosen=false;
       drawAccountForm(isEdit);
     }});
+}
+var iconUploadEdit=false;
+function uploadAcctIcon(isEdit){
+  syncAcctForm();iconUploadEdit=!!isEdit;
+  var el=$('icon-file');if(el)el.click();else toast('当前环境不支持选择图片');
+}
+function removeAcctIconImg(isEdit){
+  syncAcctForm();acctForm.iconImg='';acctForm._iconChosen=false;drawAccountForm(isEdit);
+}
+function handleIconFile(file){
+  if(!file)return;
+  if(file.type&&file.type.indexOf('image/')!==0){toast('请选择图片文件');return;}
+  if(file.size>20*1024*1024){toast('图片太大了，换一张小一点的');return;}
+  var reader=new FileReader();
+  reader.onerror=function(){toast('图片读取失败');};
+  reader.onload=function(){
+    var img=new Image();
+    img.onerror=function(){toast('图片解析失败，换一张试试');};
+    img.onload=function(){
+      try{
+        var size=128,cv=document.createElement('canvas');
+        cv.width=size;cv.height=size;
+        var ctx=cv.getContext('2d');
+        var side=Math.min(img.naturalWidth||img.width,img.naturalHeight||img.height);
+        var sx=((img.naturalWidth||img.width)-side)/2,sy=((img.naturalHeight||img.height)-side)/2;
+        ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+        var keepAlpha=/png|webp/.test(file.type||'');
+        var url=cv.toDataURL(keepAlpha?'image/png':'image/jpeg',0.85);
+        if(url.length>180000)url=cv.toDataURL('image/jpeg',0.72);
+        if(url.length>260000){toast('图片压缩后仍太大，换一张试试');return;}
+        if(!acctForm)return;
+        acctForm.iconImg=url;acctForm.badge='';acctForm._iconChosen=true;
+        drawAccountForm(iconUploadEdit);
+        toast('已使用上传的图标，保存账户后生效');
+      }catch(e){toast('图片处理失败：'+e.message);}
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 function badgePickerHtml(f,isEdit){
   return '<div class="field"><label>账户头像</label>'+
    '<div style="display:flex;gap:9px;align-items:center">'+
    '<input class="search" style="margin:0;flex:1" placeholder="🔍 如：微信、工行等" value="'+esc(badgeQuery)+'" '+
    'oninput="badgeQuery=this.value;document.getElementById(\'badge-grid-wrap\').innerHTML=badgeGridHtml('+(isEdit?'true':'false')+')">'+
-   '<button class="fchip" onclick="customBadge('+(isEdit?'true':'false')+')">✏️ 自定义</button></div>'+
+   '<button class="fchip" onclick="customBadge('+(isEdit?'true':'false')+')">✏️ 自定义</button>'+
+   '<button class="fchip" onclick="uploadAcctIcon('+(isEdit?'true':'false')+')">📷 上传图片</button></div>'+
+   (validIconImg(f.iconImg)?'<div class="small" style="display:flex;align-items:center;gap:8px;margin-top:8px">当前使用上传的图标<button class="fchip" onclick="removeAcctIconImg('+(isEdit?'true':'false')+')">移除，改用内置图标</button></div>':'')+
    '<div id="badge-grid-wrap">'+badgeGridHtml(isEdit)+'</div>'+
    '<div class="small" style="font-weight:700;margin:12px 0 6px">或用图标</div>'+
    '<div class="icon-pick">'+ACCT_ICONS.map(function(ic){
-     return '<button class="'+(!f.badge&&f.icon===ic?'on':'')+'" onclick="acctForm.badge=\'\';acctForm.icon=\''+ic+'\';acctForm._iconChosen=true;syncAcctForm();drawAccountForm('+(isEdit?'true':'false')+')">'+ic+'</button>';
+     return '<button class="'+(!f.badge&&f.icon===ic?'on':'')+'" onclick="acctForm.badge=\'\';acctForm.iconImg=\'\';acctForm.icon=\''+ic+'\';acctForm._iconChosen=true;syncAcctForm();drawAccountForm('+(isEdit?'true':'false')+')">'+ic+'</button>';
    }).join('')+'</div></div>';
+}
+/* 攒一笔标注：该账户被各攒钱目标标记的金额与占余额百分比 */
+function acctGoalMarks(a){
+  var byGoal={};
+  (S.goals||[]).forEach(function(g){
+    (g.allocations||[]).forEach(function(al){
+      if(al.account!==a.name)return;
+      var amt=(+al.amount||0)*rateOf(al.currency||'CNY');
+      if(!amt)return;
+      if(!byGoal[g.id])byGoal[g.id]={goal:g,amt:0};
+      byGoal[g.id].amt+=amt;
+    });
+  });
+  return Object.keys(byGoal).map(function(k){return byGoal[k];})
+    .sort(function(x,y){return y.amt-x.amt;});
+}
+function goalMarksHtml(a){
+  var marks=acctGoalMarks(a);
+  if(!marks.length)return '';
+  var bal=acctTotalCNY(a);
+  var total=marks.reduce(function(s,m){return s+m.amt;},0);
+  var segs=marks.map(function(m){
+    var w=bal>0?Math.min(100,m.amt/bal*100):100/marks.length;
+    return '<span style="width:'+w.toFixed(2)+'%;background:'+safeColor(m.goal.color,'#f59a1d')+'"></span>';
+  }).join('');
+  var lines=marks.map(function(m){
+    var pct=bal>0?Math.round(m.amt/bal*100):null;
+    return '<div class="goal-mark-line"><span class="goal-dot" style="background:'+safeColor(m.goal.color,'#f59a1d')+'"></span>'+
+     '🐷 '+esc(m.goal.name)+' ¥'+fmt(m.amt)+' · '+(pct===null?'余额不足':('占 '+pct+'%'+(pct>100?'（超余额）':'')))+'</div>';
+  }).join('');
+  return '<div class="goal-marks"><div class="goal-mark-bar">'+segs+'</div>'+lines+'</div>';
 }
 function acctRow(a,fnName){
   var b=acctBalances(a),curs=Object.keys(b);
@@ -1730,7 +1813,7 @@ function acctRow(a,fnName){
     ? '<div class="small">合计 ≈ ¥'+fmt(acctTotalCNY(a))+' CNY</div>':'';
   var lim=a.type==='信贷账户'&&a.limit?'<div class="small">额度 '+fmt0(a.limit)+' · 可用 '+fmt0(a.limit+acctBal(a,a.currency))+'</div>':'';
   return '<div class="acct" data-id="'+esc(a.id)+'" onclick="'+fnName+'(this.dataset.id)">'+acctIconHtml(a)+
-   '<div style="min-width:0"><div>'+esc(a.name)+(a.include?'':'<span class="badge">不计入</span>')+(a.hidden?'<span class="badge">隐藏</span>':'')+(a.archived?'<span class="badge">已归档</span>':'')+'</div>'+lim+subLines+'</div>'+
+   '<div style="min-width:0;flex:1"><div>'+esc(a.name)+(a.include?'':'<span class="badge">不计入</span>')+(a.hidden?'<span class="badge">隐藏</span>':'')+(a.archived?'<span class="badge">已归档</span>':'')+'</div>'+lim+subLines+goalMarksHtml(a)+'</div>'+
    '<div class="bal">'+esc(moneyText(acctBal(a,a.currency),a.currency))+total+'</div></div>';
 }
 function fxCardHtml(){
@@ -1792,7 +1875,12 @@ function renderAssets(){
   }
   $('app').innerHTML=
    '<div class="topbar"><div><div class="title">资产</div><div class="sub">多币种按汇率折算人民币</div></div>'+
-   '<button class="icon-btn" onclick="openAccount(null)">＋</button></div>'+
+   '<div class="topbar-actions">'+
+   '<button class="icon-btn" title="实时汇率" aria-label="实时汇率" onclick="go(\'fx\')">💱</button>'+
+   '<button class="icon-btn icon-btn-badge" title="归档/隐藏账户" aria-label="归档/隐藏账户" onclick="go(\'archived\')">🗄️'+
+   (hiddenCount?'<span class="icon-badge">'+hiddenCount+'</span>':'')+'</button>'+
+   '<button class="icon-btn" title="新建账户" aria-label="新建账户" onclick="openAccount(null)">＋</button>'+
+   '</div></div>'+
    '<div class="card asset-net" style="background:linear-gradient(135deg,rgba(255,227,174,.88),rgba(255,205,120,.78))"><div class="small" style="color:#8a6d3b">净资产（人民币）</div>'+
    '<div style="font-size:25px;font-weight:800;margin:2px 0 7px;letter-spacing:-.5px">'+fmt(nw.net)+'</div>'+
    '<div style="display:flex;gap:20px;font-size:12.5px"><span>总资产 <b>'+fmt(nw.assets)+'</b></span><span>总负债 <b>'+fmt(nw.liab)+'</b></span></div></div>'+
@@ -1803,8 +1891,7 @@ function renderAssets(){
    mod('📈','投资','基金/股票/黄金 · ¥'+fmt0(invTotal),"go('invest')")+
    mod('🏦','定期','定期存款 · ¥'+fmt0(depTotal),"go('deposits')")+
    mod('🔁','订阅','每月约 ¥'+fmt0(subMonthly),"go('subs')")+
-   mod('🗄️','归档/隐藏',hiddenCount+' 个账户',"go('archived')")+
-   '</div>'+fxCardHtml()+groups+
+   '</div>'+groups+
    '<button class="btn" onclick="openAccount(null)">＋ 新建账户</button>';
 }
 var acctDetailId=null;
@@ -1826,6 +1913,7 @@ function renderAcctDetail(){
    '<div class="card"><div class="small">账户总资产（折算人民币）</div>'+
    '<div style="font-size:23px;font-weight:800;margin:2px 0">¥'+fmt(acctTotalCNY(a))+' CNY</div>'+
    (a.type==='信贷账户'&&a.limit?'<div class="small">信用额度 '+fmt0(a.limit)+' · 可用 '+fmt0(a.limit+acctBal(a,a.currency))+'</div>':'')+
+   goalMarksHtml(a)+
    '<div class="ios-list" style="margin:13px 0 0">'+balRows+'</div>'+
    '<div class="small" style="margin-bottom:12px">'+esc(fxUpdatedLabel())+'</div>'+
    '<div style="display:flex;gap:10px">'+
@@ -1844,6 +1932,11 @@ function renderAcctManage(){
    }).join('')+
    '<button class="btn" onclick="openAccount(null)">＋ 新建账户</button>';
 }
+function renderFxPage(){
+  refreshFx(false,function(ok){if(ok&&view==='fx')renderFxPage();});
+  $('app').innerHTML=
+   backBar('实时汇率','多币种折算与手动汇率','assets')+fxCardHtml();
+}
 function renderArchived(){
   var list=S.accounts.filter(function(a){return a.hidden||a.archived;});
   $('app').innerHTML=
@@ -1857,7 +1950,7 @@ function openAccount(id){
   badgeQuery='';
   var a=id?acctById(id):null;
   acctForm=a?JSON.parse(JSON.stringify(a)):
-    {id:'',name:'',type:'储蓄账户',currency:'CNY',rate:1,balance:0,balances:{CNY:0},limit:0,include:true,hidden:false,archived:false,icon:'🏦',color:'#f59a1d',badge:''};
+    {id:'',name:'',type:'储蓄账户',currency:'CNY',rate:1,balance:0,balances:{CNY:0},limit:0,include:true,hidden:false,archived:false,icon:'🏦',color:'#f59a1d',badge:'',iconImg:''};
   if(!acctForm.balances){acctForm.balances={};acctForm.balances[acctForm.currency]=acctForm.balance||0;}
   acctForm._iconChosen=!!(a&&!a.badge&&a.icon);
   drawAccountForm(!!a);
@@ -2741,7 +2834,7 @@ function renderMine(){
    ['🤝','借入借出',"go('loans')"],['🧾','报销管理',"go('reimburse')"],
    ['📈','投资管理',"go('invest')"],['🏦','定期存款',"go('deposits')"],
    ['🔁','订阅管理',"go('subs')"],['📊','统计报表',"go('stats')"],
-   ['🏷️','标签统计',"S.settings.statTab='tags';save();go('stats')"],['💱','实时汇率',"go('assets')"],
+   ['🏷️','标签统计',"S.settings.statTab='tags';save();go('stats')"],['💱','实时汇率',"go('fx')"],
    ['🧾','全部账单',"openList({},'全部账单')"],['⚙️','设置','openSettings()']
   ];
   $('app').innerHTML=
@@ -4333,6 +4426,10 @@ function handleImport(file){
   };
   reader.readAsText(file);
 }
+if($('icon-file'))$('icon-file').addEventListener('change',function(e){
+  if(e.target.files&&e.target.files[0])handleIconFile(e.target.files[0]);
+  e.target.value='';
+});
 $('import-file').addEventListener('change',function(e){
   if(e.target.files&&e.target.files[0])handleImport(e.target.files[0]);
   e.target.value='';
