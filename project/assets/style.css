@@ -204,3 +204,189 @@ canvas{max-width:100%}
 @keyframes calInRight{from{opacity:.25;transform:translateX(-46px)}to{opacity:1;transform:translateX(0)}}
 .cal-in-left{animation:calInLeft .28s ease}
 .cal-in-right{animation:calInRight .28s ease}
+
+/* ===== 1.3.1: 更圆润 + 整体缩小一号（一页展示更多） ===== */
+body{font-size:14px}
+#app{padding:calc(env(safe-area-inset-top) + 10px) 13px 118px}
+.card{border-radius:26px;padding:14px;margin-bottom:11px;box-shadow:0 6px 22px rgba(146,110,50,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.card h3{margin:0 0 10px;font-size:15px}
+.card h3 .more{font-size:12px;padding:4px 10px;border-radius:999px}
+.topbar{padding:2px 2px 11px}
+.topbar .title{font-size:24px}
+.topbar .sub{font-size:12px;margin-top:2px}
+.icon-btn{width:37px;height:37px;font-size:16px}
+.row3 .val{font-size:18px}
+.progress{height:8px;border-radius:999px}
+.progress>i{border-radius:999px}
+.small{font-size:11.5px}
+.btn{padding:12px;border-radius:999px;font-size:15px}
+.btn.sm{padding:8px 13px;font-size:13px}
+.date-head{padding:10px 2px 4px;font-size:12px}
+.tx{gap:10px;padding:9px 2px}
+.tx:active{border-radius:16px}
+.tx .ic{width:38px;height:38px;border-radius:13px;font-size:18px}
+.tx .t1{font-size:14px}
+.tx .t2{font-size:11px}
+.tx .amt{font-size:15px}
+.tag{border-radius:999px;font-size:10.5px}
+#tabbar{left:12px;right:96px;padding:5px;border-radius:999px}
+#tabbar button{padding:6px 0 4px;border-radius:999px;font-size:10.5px}
+#tabbar button .ti{font-size:18px}
+#fab{width:60px;height:60px;font-size:30px;right:14px}
+.seg{border-radius:999px;padding:3px;margin-bottom:11px}
+.seg button{padding:7px 0;border-radius:999px;font-size:13.5px}
+.cal-head{font-size:17px;padding:0 0 10px}
+.cal-day{border-radius:16px;min-height:56px;padding:4px 1px 3px}
+.cal-day .d{font-size:14.5px}
+.cat-row{gap:10px;padding:9px 2px}
+.acct{gap:10px;padding:10px 2px}
+.acct .ic{width:40px;height:40px;font-size:17px}
+.acct .bal{font-size:15px}
+.badge{border-radius:999px;font-size:10.5px}
+.grid{gap:6px 2px}
+.grid button{padding:9px 0 7px;font-size:12px;border-radius:18px}
+.grid .gi{width:45px;height:45px;margin:0 auto 5px;font-size:22px;border-radius:16px}
+#sheet{border-radius:32px 32px 0 0;padding:9px 15px calc(env(safe-area-inset-bottom) + 17px)}
+#picker{border-radius:28px;padding:9px 14px 14px}
+.grab{width:38px;border-radius:999px;margin:2px auto 10px}
+.sheet-title{font-size:16.5px;margin-bottom:11px}
+.field{margin-bottom:11px}
+.field input,.field textarea{padding:11px 12px;border-radius:16px;font-size:15px}
+.ios-list{border-radius:20px;margin-bottom:11px}
+.ios-row{gap:9px;padding:10px 13px;font-size:14px;min-height:45px}
+.ios-row input{font-size:14px}
+.chip{border-radius:999px;padding:7px 13px;font-size:13px}
+.rec{font-size:11.5px}
+.switch{width:48px;height:29px;border-radius:999px}
+.switch i{width:25px;height:25px}
+.switch.on i{left:21px}
+.search{padding:11px 14px;border-radius:999px;font-size:14px;margin-bottom:10px}
+.empty{padding:22px 10px;font-size:13px}
+.fchip{border-radius:999px;padding:7px 12px;font-size:12.5px}
+.goal-card{border-radius:26px;padding:14px}
+.cat-grid{gap:7px 3px}
+.cat-tile{font-size:11.5px;border-radius:18px}
+.cat-tile .ci{width:47px;height:47px;margin:0 auto 4px;font-size:22px}
+.sub-wrap{border-radius:20px;padding:10px 11px;margin:3px 0 11px}
+.amt-display .big{font-size:36px}
+.keypad{gap:7px}
+.keypad button{border-radius:18px;padding:13px 0;font-size:20px}
+.pick-row{gap:10px;padding:11px 4px;font-size:14.5px}
+.pick-row:active{border-radius:16px}
+.icon-pick{gap:7px}
+.icon-pick button{border-radius:18px;font-size:21px;padding:9px 0}
+.color-pick button{width:35px;height:35px}
+.mod-grid{gap:9px}
+.mod-card{border-radius:22px;padding:13px 11px}
+.mod-card .mi{font-size:23px;margin-bottom:6px}
+.mod-card .mt{font-size:13.5px}
+.mod-card .ms{font-size:11px}
+.month-row{padding:10px 2px;font-size:13.5px}
+#dialog{border-radius:30px;padding:20px 18px 14px}
+.dlg-btn{padding:12px 0;border-radius:999px;font-size:15px}
+.wheel-band{border-radius:14px}
+.mini-btn{border-radius:999px;padding:4px 9px;font-size:11.5px}
+
+/* 账户徽章头像 */
+.acct-badge{border-radius:14px!important;font-weight:800;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px rgba(120,90,40,.18)}
+.acct-badge.sm{width:36px;height:36px;font-size:15px;border-radius:12px!important}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.badge-cell{border:2px solid transparent;background:rgba(255,255,255,.72);border-radius:18px;padding:8px 2px 6px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+.badge-cell span{font-size:11px;color:#3a372f;line-height:1.15}
+.badge-cell.on{border-color:#f59a1d;background:rgba(255,176,46,.18)}
+.badge-cell:active{transform:scale(.96)}
+
+/* 账户选择展开行 / 日历统计小圆标签 */
+.pick-expand{text-align:center;padding:12px 4px 4px;font-size:13px;font-weight:700;color:#b07d2b}
+.pick-expand:active{opacity:.6}
+.stat-pill{border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(255,193,77,.9),rgba(245,124,31,.9));color:#fff;font-size:13px;font-weight:800;padding:9px 15px;border-radius:999px;box-shadow:0 6px 16px rgba(245,124,31,.38);font-family:inherit;flex:none}
+.stat-pill:active{transform:scale(.94)}
+
+/* AI 主页小区域 / 对话 / 建议 */
+.ai-strip{display:flex;align-items:center;gap:11px;border-radius:24px;padding:12px 14px;margin-bottom:11px;background:linear-gradient(135deg,rgba(255,227,174,.92),rgba(255,205,190,.85));backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(245,140,60,.22),inset 0 1px 0 rgba(255,255,255,.95)}
+.ai-strip:active{transform:scale(.99)}
+.ai-avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(145deg,#ffb02e,#ff7a45);box-shadow:0 5px 14px rgba(245,124,31,.42),inset 0 1px 0 rgba(255,255,255,.7)}
+.ai-strip-title{font-size:14.5px;font-weight:800}
+.ai-strip-tip{font-size:12px;color:#8a6d3b;margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-chat{max-height:46vh;overflow-y:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
+.ai-msg{display:flex;margin-bottom:9px}
+.ai-msg.user{justify-content:flex-end}
+.ai-bubble{max-width:84%;padding:10px 13px;border-radius:20px;font-size:14px;line-height:1.55;word-break:break-word}
+.ai-msg.assistant .ai-bubble{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-bottom-left-radius:7px;box-shadow:0 3px 10px rgba(146,110,50,.1)}
+.ai-msg.user .ai-bubble{background:linear-gradient(135deg,#ffb02e,#f57c1f);color:#fff;border-bottom-right-radius:7px;box-shadow:0 5px 14px rgba(245,124,31,.32)}
+.ai-confirm{background:rgba(255,176,46,.14);border:1px solid rgba(245,166,35,.4);border-radius:20px;padding:12px 13px;margin:2px 0 10px;font-size:14px}
+.ai-input-row{display:flex;gap:8px;align-items:center}
+.ai-input-row input{flex:1;min-width:0;padding:11px 14px;border:1px solid rgba(255,255,255,.85);border-radius:999px;font-size:15px;background:rgba(255,255,255,.85);outline:none;font-family:inherit}
+.ai-input-row input:focus{border-color:#f5a623;background:#fff}
+.ai-hist-arrow{display:block;margin:9px auto 0;border:none;background:none;color:#a2947a;font-size:12px;font-weight:700;font-family:inherit;padding:4px 14px}
+.ai-history{margin-top:9px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:11px 13px;max-height:30vh;overflow-y:auto}
+.ai-advice-text{font-size:13.5px;line-height:1.7;color:#3a372f}
+.ai-cat-suggest{font-size:12.5px;color:#8a6d3b;background:rgba(255,176,46,.15);border:1px solid rgba(245,166,35,.35);border-radius:18px;padding:10px 12px;margin-top:8px;line-height:1.5}
+
+/* 主题 */
+body.theme-fresh{background:radial-gradient(420px 300px at 8% -40px,rgba(147,197,253,.5),transparent 65%),radial-gradient(460px 340px at 105% 12%,rgba(167,243,208,.45),transparent 65%),linear-gradient(180deg,#e8f4fd 0,#eef7f2 260px,#f2f5f3 100%);background-attachment:fixed}
+body.theme-simple{background:linear-gradient(180deg,#f7f5f1 0,#f1efe9 100%);background-attachment:fixed}
+
+/* ===== 1.3.2 账房先生 ===== */
+/* 账户头像：五列网格 + SVG 徽章 */
+.badge-grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px 4px}
+.badge-grid5 .badge-cell{padding:8px 1px 6px;border-radius:16px}
+.badge-grid5 .badge-cell span{font-size:10.5px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.badge-svg{display:flex;width:78%;height:78%}
+.badge-svg svg{display:block}
+.acct-badge{overflow:hidden}
+.goal-mini{flex:0 0 62%}
+#goals .goal-mini,.goal-mini{cursor:pointer}
+/* 图表配色 */
+.palette-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.palette-cell{border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);border-radius:18px;padding:10px 10px 9px;font-family:inherit;text-align:left}
+.palette-cell.on{border-color:#f59a1d;background:rgba(255,176,46,.16)}
+.palette-name{display:flex;align-items:center;font-size:13.5px;font-weight:700;color:#3a372f;margin-bottom:8px}
+.palette-check{margin-left:auto;width:18px;height:18px;border-radius:50%;background:#f59a1d;color:#fff;font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center}
+.palette-strip{display:flex;border-radius:7px;overflow:hidden;height:16px}
+.palette-strip i{flex:1}
+/* 键盘样式 */
+.keypad button{padding:var(--kb-pad,13px) 0;font-size:var(--kb-fs,20px)}
+.keypad button.wide2{grid-column:span 2}
+.keypad.kb-borderless{gap:2px}
+.keypad.kb-borderless button{border:none;background:none;box-shadow:none;border-radius:12px}
+.keypad.kb-borderless button.eq{background:linear-gradient(135deg,#ffb02e,#f57c1f)}
+.keypad.kb-grid{gap:1px;background:rgba(120,110,90,.18);border-radius:16px;overflow:hidden}
+.keypad.kb-grid button{border:none;border-radius:0;box-shadow:none;background:rgba(255,255,255,.85)}
+.keypad.kb-grid button.eq{background:linear-gradient(135deg,#ffb02e,#f57c1f)}
+.keypad.kb-round button{border-radius:999px}
+.keypad.kb-neu button{background:linear-gradient(145deg,#ffffff,#f3ead9);box-shadow:5px 5px 12px rgba(146,110,50,.22),-4px -4px 10px rgba(255,255,255,.95);border:none}
+.keypad.kb-neu button:active{box-shadow:inset 4px 4px 9px rgba(146,110,50,.25)}
+.keypad.kb-outline button{background:transparent;border:1.6px solid rgba(180,150,90,.55);box-shadow:none}
+.keypad.kb-outline button.eq{background:linear-gradient(135deg,#ffb02e,#f57c1f);border-color:transparent}
+.kb-range{flex:1;accent-color:#f59a1d;height:28px}
+/* 图标样式 */
+.cat-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;font-size:19px;flex:none;background:rgba(255,231,170,.55)}
+.decor-default{border-radius:13px!important}
+.decor-rounded{border-radius:18px!important}
+.decor-circle{border-radius:50%!important}
+.icstyle-hand{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 8px rgba(146,110,50,.12)}
+.icstyle-fine{background:rgba(255,255,255,.92)!important;border:1px solid rgba(255,255,255,.95);box-shadow:0 5px 14px rgba(146,110,50,.16);font-size:17px}
+.icstyle-line{background:transparent!important;border:1.6px solid rgba(120,110,90,.4);filter:grayscale(1) contrast(1.15);box-shadow:none}
+.icstyle-3d{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,205,150,.75))!important;box-shadow:0 7px 16px rgba(146,110,50,.28),inset 0 -3px 6px rgba(245,124,31,.25);text-shadow:0 3px 4px rgba(90,65,25,.35);transform:translateY(-1px)}
+.icstyle-face{filter:saturate(1.7) contrast(1.05);box-shadow:inset 0 -4px 8px rgba(245,124,31,.28)}
+.tx .ic.icstyle-line,.cat-tile .ci.icstyle-line{filter:grayscale(1) contrast(1.15)}
+.iconstyle-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.iconstyle-cell{border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);border-radius:20px;padding:12px 10px 10px;font-family:inherit}
+.iconstyle-cell.on{border-color:#f59a1d;background:rgba(255,176,46,.16)}
+.iconstyle-samples{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.iconstyle-samples .cat-ic{width:34px;height:34px;font-size:17px}
+.iconstyle-name{display:block;text-align:center;font-size:13px;font-weight:700;color:#3a372f;margin-top:9px}
+/* 分类管理可视化 */
+.catmgr-card{border-radius:22px;padding:6px 12px;margin-bottom:10px;background:rgba(255,255,255,.68);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 20px rgba(146,110,50,.10)}
+.catmgr-head{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+.catmgr-head b{font-size:15px}
+.catmgr-arrow{color:#b3a586;font-size:13px;width:14px;text-align:center;flex:none}
+.catmgr-dots{border:none;background:none;font-size:19px;color:#a2947a;width:34px;height:34px;border-radius:50%;flex:none;font-family:inherit}
+.catmgr-dots:active{background:rgba(255,176,46,.2)}
+.catmgr-subs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 2px;padding:6px 0 13px}
+.catmgr-sub{border:none;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0;border-radius:16px}
+.catmgr-sub:active{background:rgba(255,176,46,.14)}
+.catmgr-sub .cat-ic{width:42px;height:42px;font-size:20px}
+.catmgr-sub-name{font-size:10.5px;color:#3a372f;line-height:1.15;text-align:center}
+.catmgr-add{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.8px dashed rgba(180,150,90,.6);color:#b07d2b;font-size:20px}

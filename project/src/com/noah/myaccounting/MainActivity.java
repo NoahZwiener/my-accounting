@@ -1,6 +1,10 @@
 package com.noah.myaccounting;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
@@ -71,6 +75,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        NotifyReceiver.ensureChannel(this);
         webView.addJavascriptInterface(new Bridge(), "Android");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
@@ -103,6 +108,65 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface
+        public void notifyNow(final int id, final String title, final String body) {
+            runOnUiThread(() -> NotifyReceiver.show(MainActivity.this, id, title, body));
+        }
+
+        @JavascriptInterface
+        public void scheduleReminder(final int id, final String title,
+                                     final String body, final long triggerAtMillis) {
+            runOnUiThread(() -> {
+                try {
+                    AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    if (am == null) return;
+                    Intent intent = new Intent(MainActivity.this, NotifyReceiver.class);
+                    intent.putExtra("id", id);
+                    intent.putExtra("title", title);
+                    intent.putExtra("body", body);
+                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, id,
+                            intent, PendingIntent.FLAG_UPDATE_CURRENT
+                                    | PendingIntent.FLAG_IMMUTABLE);
+                    // inexact allow-while-idle: no exact-alarm permission needed,
+                    // may drift a few minutes under Doze
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelReminder(final int id) {
+            runOnUiThread(() -> {
+                try {
+                    AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    Intent intent = new Intent(MainActivity.this, NotifyReceiver.class);
+                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, id,
+                            intent, PendingIntent.FLAG_NO_CREATE
+                                    | PendingIntent.FLAG_IMMUTABLE);
+                    if (am != null && pi != null) am.cancel(pi);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasNotifyPermission() {
+            if (Build.VERSION.SDK_INT < 33) return true;
+            return checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void requestNotifyPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                                != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(
+                            new String[]{"android.permission.POST_NOTIFICATIONS"}, 1002);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String content, final String mime) {
             runOnUiThread(() -> {

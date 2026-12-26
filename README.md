@@ -1,6 +1,8 @@
-# 我的记账 (My Accounting)
+# 账房先生 (Zhangfang Xiansheng)
 
-个人记账 Android app：WebView 原生壳 + `project/assets/` 单页应用（原生 JS/CSS，无框架、无 Gradle），数据存 localStorage。支持收支/转账/退款、两级分类与备注自动识别、账户与多币种、目标、统计、日历、订阅、导入导出等（功能随版本递增，见各分支）。
+个人记账 Android app「账房先生」：WebView 原生壳 + `project/assets/` 单页应用（原生 JS/CSS，无框架、无 Gradle），数据存 localStorage。支持收支/转账/攒一笔/退款、两级分类与备注自动识别、账户与多币种、攒钱目标、统计与图表配色、日历、订阅自动扣费与系统提醒、AI 记账（用户自备 OpenAI 兼容 API）、键盘/图标样式与主按钮动作自定义、导入导出等（功能随版本递增，见各分支）。
+
+> 项目原名「我的记账」，1.3.2 起更名为「账房先生」；包名 `com.noah.myaccounting` 保持不变，以便覆盖升级不丢数据。
 
 ## 分支说明
 
@@ -10,9 +12,10 @@
 - `v2` — 1.1-demo (versionCode 2)：类苹果磨砂玻璃 UI、目标管理、记一笔重做（四则运算键盘）、统计三分页、资产模块（借入借出/报销/投资/定期）。
 - `v3` — 1.2-demo (versionCode 3)：修复选择器通病、备注前置、返回键双击退出、退款自动匹配与净额统计。
 - `v4` — 1.3-demo (versionCode 4)：退款子条目、日历滑动+农历节气、多币种子账户、分类增删改与自动排序、滚轮日期、外币换算确认、实时汇率、订阅管理。
-- `main` — 与 `v4` 相同，为最新版。
+- `v1.3.2` — 1.3.2-demo (versionCode 6)：更名账房先生；攒钱目标最小化 + 记一笔「攒一笔」标记；账户头像按平台/银行/其他分组重绘（搜索+自定义）；图表配色、键盘样式、图标样式、主按钮动作设置；分类管理可视化。包含 1.3.1 的订阅自动扣费/系统提醒、设置与数据管理拆分、AI 接入、隐藏账户下拉、账单长按复制删除等（1.3.1 未单独建分支）。
+- `main` — 与 `v1.3.2` 相同，为最新版。
 
-当前分支：**v4（1.3-demo）**。本分支为 v4 完整工程（seed.js 与默认账户余额为公开版脱敏替换，见 README）。
+当前分支：**v1.3.2（1.3.2-demo）**。本分支为完整工程（seed.js 与默认账户余额为公开版脱敏替换，见下）。
 
 ## 构建
 
@@ -22,7 +25,7 @@
 ANDROID_SDK=/path/to/android-sdk KEYSTORE_PASS=your-password bash build.sh
 ```
 
-产物为仓库根目录 `my-accounting.apk`。签名 keystore 默认生成在 `./myaccounting.keystore`，**请自行备份且不要提交到仓库**；后续覆盖升级必须使用同一 keystore。
+产物为仓库根目录 `zhangfangxiansheng.apk`。签名 keystore 默认生成在 `./myaccounting.keystore`，**请自行备份且不要提交到仓库**；后续覆盖升级必须使用同一 keystore 与同一包名。
 
 ## 隐私说明（公开版脱敏）
 
