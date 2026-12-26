@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 
 public class NotifyReceiver extends BroadcastReceiver {
@@ -26,6 +27,11 @@ public class NotifyReceiver extends BroadcastReceiver {
     }
 
     public static void show(Context ctx, int id, String title, String body) {
+        if (Build.VERSION.SDK_INT >= 33
+                && ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
         ensureChannel(ctx);
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -43,7 +49,11 @@ public class NotifyReceiver extends BroadcastReceiver {
                 .build();
         NotificationManager nm = (NotificationManager)
                 ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(id, n);
+        if (nm != null) {
+            try {
+                nm.notify(id, n);
+            } catch (SecurityException ignored) {}
+        }
     }
 
     @Override
@@ -51,6 +61,7 @@ public class NotifyReceiver extends BroadcastReceiver {
         int id = intent.getIntExtra("id", 1000);
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
+        ReminderStore.removeStored(ctx, id);
         show(ctx, id, title == null ? "账房先生" : title, body == null ? "" : body);
     }
 }

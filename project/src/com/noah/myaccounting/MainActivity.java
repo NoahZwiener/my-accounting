@@ -1,12 +1,9 @@
 package com.noah.myaccounting;
 
 import android.app.Activity;
-import android.app.AlarmManager;
-import android.app.PendingIntent;
-import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -18,11 +15,14 @@ import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int REQ_FILE = 1001;
+    private static final String ASSET_PREFIX = "file:///android_asset/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,15 +47,45 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
-        // allow the bundled page to fetch live FX rates (https) from file:// origin
+        // Disable direct access to arbitrary device files while still serving android_asset.
+        s.setAllowFileAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        // Kept enabled on file:// origin so bundled SPA preserves existing localStorage on
+        // upgrade while fetching HTTPS live FX rates and user-configured OpenAI-compatible APIs.
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         s.setTextZoom(100);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request != null ? request.getUrl() : null;
+                String url = uri != null ? uri.toString() : "";
+                return !url.startsWith(ASSET_PREFIX);
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return url == null || !url.startsWith(ASSET_PREFIX);
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request != null ? request.getUrl() : null;
+                if (uri != null && "file".equalsIgnoreCase(uri.getScheme())) {
+                    String url = uri.toString();
+                    if (!url.startsWith(ASSET_PREFIX)) {
+                        return new WebResourceResponse(
+                                "text/plain", "UTF-8", 403, "Forbidden",
+                                null, new ByteArrayInputStream(new byte[0]));
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
@@ -78,7 +109,7 @@ public class MainActivity extends Activity {
         NotifyReceiver.ensureChannel(this);
         webView.addJavascriptInterface(new Bridge(), "Android");
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl(ASSET_PREFIX + "index.html");
     }
 
     @Override
@@ -116,36 +147,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void scheduleReminder(final int id, final String title,
                                      final String body, final long triggerAtMillis) {
-            runOnUiThread(() -> {
-                try {
-                    AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                    if (am == null) return;
-                    Intent intent = new Intent(MainActivity.this, NotifyReceiver.class);
-                    intent.putExtra("id", id);
-                    intent.putExtra("title", title);
-                    intent.putExtra("body", body);
-                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, id,
-                            intent, PendingIntent.FLAG_UPDATE_CURRENT
-                                    | PendingIntent.FLAG_IMMUTABLE);
-                    // inexact allow-while-idle: no exact-alarm permission needed,
-                    // may drift a few minutes under Doze
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
-                } catch (Exception ignored) {}
-            });
+            ReminderStore.schedule(MainActivity.this, id, title, body, triggerAtMillis);
         }
 
         @JavascriptInterface
         public void cancelReminder(final int id) {
-            runOnUiThread(() -> {
-                try {
-                    AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                    Intent intent = new Intent(MainActivity.this, NotifyReceiver.class);
-                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, id,
-                            intent, PendingIntent.FLAG_NO_CREATE
-                                    | PendingIntent.FLAG_IMMUTABLE);
-                    if (am != null && pi != null) am.cancel(pi);
-                } catch (Exception ignored) {}
-            });
+            ReminderStore.cancel(MainActivity.this, id);
         }
 
         @JavascriptInterface
@@ -169,35 +176,42 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void saveFile(final String name, final String content, final String mime) {
-            runOnUiThread(() -> {
+            final String stripped = new File(name == null ? "" : name).getName();
+            final String safeName = (stripped.isEmpty() || ".".equals(stripped) || "..".equals(stripped))
+                    ? "export.txt" : stripped;
+            final String safeContent = content == null ? "" : content;
+            final String safeMime = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+            new Thread(() -> {
                 try {
-                    byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                    byte[] bytes = safeContent.getBytes(StandardCharsets.UTF_8);
                     if (Build.VERSION.SDK_INT >= 29) {
                         ContentValues cv = new ContentValues();
-                        cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                        cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                        cv.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                        cv.put(MediaStore.Downloads.MIME_TYPE, safeMime);
                         cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                         Uri uri = getContentResolver().insert(
                                 MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                         if (uri == null) throw new Exception("无法创建文件");
                         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                            if (os == null) throw new Exception("无法写入文件");
                             os.write(bytes);
                         }
                     } else {
                         File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                         if (dir != null && !dir.exists()) dir.mkdirs();
-                        File f = new File(dir, name);
+                        File f = new File(dir, safeName);
                         try (FileOutputStream fos = new FileOutputStream(f)) {
                             fos.write(bytes);
                         }
                     }
-                    Toast.makeText(MainActivity.this,
-                            "已保存到下载目录：" + name, Toast.LENGTH_LONG).show();
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                            "已保存到下载目录：" + safeName, Toast.LENGTH_LONG).show());
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this,
-                            "保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                    final String msg = e.getMessage();
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                            "保存失败：" + msg, Toast.LENGTH_LONG).show());
                 }
-            });
+            }).start();
         }
     }
 }
