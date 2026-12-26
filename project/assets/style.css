@@ -390,3 +390,33 @@ body.theme-simple{background:linear-gradient(180deg,#f7f5f1 0,#f1efe9 100%);back
 .catmgr-sub .cat-ic{width:42px;height:42px;font-size:20px}
 .catmgr-sub-name{font-size:10.5px;color:#3a372f;line-height:1.15;text-align:center}
 .catmgr-add{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.8px dashed rgba(180,150,90,.6);color:#b07d2b;font-size:20px}
+
+/* ===== 1.3.2 后续 commit：资产模块缩小 / 日期分割线 / 六列账户图标 ===== */
+/* 1. 资产页与账户管理整体缩小一号 */
+.asset-net{padding:12px 14px;margin-bottom:9px;border-radius:22px}
+.asset-mods{gap:8px;margin-bottom:9px}
+.asset-mods .mod-card{padding:10px 10px;border-radius:18px}
+.asset-mods .mod-card .mi{font-size:19px;margin-bottom:4px}
+.asset-mods .mod-card .mt{font-size:12.5px}
+.asset-mods .mod-card .ms{font-size:10.5px;margin-top:2px;line-height:1.3}
+.asset-group{padding:10px 12px;margin-bottom:9px;border-radius:22px}
+.asset-group h3{font-size:13.5px;margin:0 0 4px}
+.asset-group h3 .more{font-size:13px;padding:2px 4px}
+.acct{gap:9px;padding:7px 2px;font-size:13.5px}
+.acct .ic{width:34px;height:34px;font-size:15px}
+.acct .bal{font-size:13.5px}
+.acct .small{font-size:10.5px}
+/* 2. 账单日期分割线加深 + 金额字号减小（所有账单列表统一） */
+.date-head{border-top:2px solid rgba(146,110,50,.48);margin-top:6px;padding:11px 2px 5px;color:#4a4234;font-size:12.5px}
+.date-head .sum{color:#7d6c4e;font-size:11.5px}
+.tx{padding:8px 2px;border-bottom:1px solid rgba(120,100,60,.2)}
+.tx .amt{font-size:13.5px}
+.tx .amt-cny{font-size:10.5px}
+/* 3. 账户图标六列网格 + SVG 复刻徽章 */
+.badge-grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 2px}
+.badge-grid6 .badge-cell{padding:7px 1px 5px;border-radius:14px;background:transparent}
+.badge-grid6 .badge-cell span{font-size:10px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.badge-grid6 .badge-cell.on{background:rgba(255,176,46,.18)}
+.acct-badge.badge-art{background:transparent;box-shadow:none;border-radius:0!important}
+.acct-badge.badge-art .badge-svg{width:100%;height:100%}
+.badge-grid6 .acct-badge.sm{width:36px;height:36px}
