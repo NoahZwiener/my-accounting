@@ -1315,7 +1315,7 @@ function renderHome(){
     subsHtml='<div class="card home-subs"><h3>🔁 订阅 · 7 天内到期<button class="more" onclick="go(\'subs\')">订阅管理 ›</button></h3>'+
      shown.map(function(x){
        return '<div class="ios-row home-sub-row" onclick="go(\'subs\')">'+subIconHtml(x.sub,26)+
-        '<span class="k" style="color:#1c1c1e;font-weight:700">'+esc(x.sub.name)+'</span>'+
+        '<span class="k" style="color:#1c1c1e;font-weight:600">'+esc(x.sub.name)+'</span>'+
         '<span class="small">'+esc(moneyText(x.sub.amount,x.sub.currency))+' · '+
         (x.due.overdue?'已到期 '+esc(x.due.date):(x.due.days===0?'今天扣款':x.due.days+' 天后 · '+esc(x.due.date)))+'</span>'+
         (x.sub.autoCharge
@@ -1567,7 +1567,7 @@ function renderCalendar(){
    '<div class="cal-grid">'+cells+'</div>'+
    '<div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13.5px"><span>本月结余 <b>¥'+fmt(s.net)+'</b></span><span>日均支出 <b>¥'+fmt(elapsed?Math.max(0,s.exp)/elapsed:0)+'</b></span></div>'+
    '<div class="small" style="margin-top:7px">🟠 圆点为法定节假日 · 灰字「补班」为调休上班日 · 格内小字为农历/节气</div></div>'+
-   '<div class="card"><h3>📌 '+dateLabel(calSel)+' <span class="small" style="font-weight:600">'+lunarFullText(calSel)+
+   '<div class="card"><h3>📌 '+dateLabel(calSel)+' <span class="small" style="font-weight:500">'+lunarFullText(calSel)+
    (selTerm?' · '+selTerm:'')+(selHol?' · '+selHol[0]:'')+'</span>'+
    '<span class="more">支 ¥'+fmt(Math.max(0,daySum.exp))+' · 收 ¥'+fmt(daySum.inc)+'</span></h3>'+
    (dayTxs.length?dayTxs.map(function(t){return txRow(t);}).join(''):'<div class="empty">这天没有账单</div>')+'</div>';
@@ -1828,7 +1828,7 @@ function badgeGridHtml(isEdit){
     var items=ACCT_BADGES.filter(function(b){
       return b.g===g&&!b.hidden&&(!q||b.label.indexOf(q)>=0||b.label.indexOf(qq)>=0||b.text.indexOf(q)>=0);});
     if(!items.length)return '';
-    return '<div class="small" style="font-weight:700;margin:10px 0 7px">'+g+'</div>'+
+    return '<div class="small" style="font-weight:600;margin:10px 0 7px">'+g+'</div>'+
      '<div class="badge-grid6">'+items.map(function(b){
        var preview=acctIconHtml({badge:b.id,name:b.label,type:'储蓄账户'},'sm');
        return '<button class="badge-cell '+(acctForm.badge===b.id?'on':'')+'" onclick="pickBadge(\''+b.id+'\','+(isEdit?'true':'false')+')">'+
@@ -1910,7 +1910,7 @@ function badgePickerHtml(f,isEdit){
    '<button class="fchip" onclick="uploadAcctIcon('+(isEdit?'true':'false')+')">📷 上传图片</button></div>'+
    (validIconImg(f.iconImg)?'<div class="small" style="display:flex;align-items:center;gap:8px;margin-top:8px">当前使用上传的图标<button class="fchip" onclick="removeAcctIconImg('+(isEdit?'true':'false')+')">移除，改用内置图标</button></div>':'')+
    '<div id="badge-grid-wrap">'+badgeGridHtml(isEdit)+'</div>'+
-   '<div class="small" style="font-weight:700;margin:12px 0 6px">或用图标</div>'+
+   '<div class="small" style="font-weight:600;margin:12px 0 6px">或用图标</div>'+
    '<div class="icon-pick">'+ACCT_ICONS.map(function(ic){
      return '<button class="'+(!f.badge&&f.icon===ic?'on':'')+'" onclick="acctForm.badge=\'\';acctForm.iconImg=\'\';acctForm.icon=\''+ic+'\';acctForm._iconChosen=true;syncAcctForm();drawAccountForm('+(isEdit?'true':'false')+')">'+ic+'</button>';
    }).join('')+'</div></div>';
@@ -2037,7 +2037,7 @@ function renderAssets(){
    '<button class="icon-btn" title="新建账户" aria-label="新建账户" onclick="openAccount(null)">＋</button>'+
    '</div></div>'+
    '<div class="card asset-net" style="background:linear-gradient(135deg,rgba(255,227,174,.88),rgba(255,205,120,.78))"><div class="small" style="color:#8a6d3b">净资产（人民币）</div>'+
-   '<div style="font-size:25px;font-weight:800;margin:2px 0 7px;letter-spacing:-.5px">'+fmt(nw.net)+'</div>'+
+   '<div style="font-size:25px;font-weight:600;margin:2px 0 7px;letter-spacing:-.5px">'+fmt(nw.net)+'</div>'+
    '<div style="display:flex;gap:20px;font-size:12.5px"><span>总资产 <b>'+fmt(nw.assets)+'</b></span><span>总负债 <b>'+fmt(nw.liab)+'</b></span></div></div>'+
    '<div class="mod-grid asset-mods">'+
    mod('👛','账户管理',S.accounts.length+' 个账户 · 增删调整',"go('acctManage')")+
@@ -2066,7 +2066,7 @@ function renderAcctDetail(){
   $('app').innerHTML=
    backBar(a.name,a.type+' · '+curs.length+' 个币种子账户','assets')+
    '<div class="card"><div class="small">账户总资产（折算人民币）</div>'+
-   '<div style="font-size:23px;font-weight:800;margin:2px 0">¥'+fmt(acctTotalCNY(a))+' CNY</div>'+
+   '<div style="font-size:23px;font-weight:600;margin:2px 0">¥'+fmt(acctTotalCNY(a))+' CNY</div>'+
    (a.type==='信贷账户'&&a.limit?'<div class="small">信用额度 '+fmt0(a.limit)+' · 可用 '+fmt0(a.limit+acctBal(a,a.currency))+'</div>':'')+
    goalMarksHtml(a)+
    '<div class="ios-list" style="margin:13px 0 0">'+balRows+'</div>'+
@@ -2347,7 +2347,7 @@ function renderReimburse(){
   }
   $('app').innerHTML=
    backBar('报销','待报销项目与状态','assets')+
-   '<div class="card"><div class="small">待报销合计</div><div style="font-size:23px;font-weight:800;margin:4px 0">'+fmt(sum)+'</div>'+
+   '<div class="card"><div class="small">待报销合计</div><div style="font-size:23px;font-weight:600;margin:4px 0">'+fmt(sum)+'</div>'+
    '<div class="small">'+pending.length+' 笔待报销 · '+done.length+' 笔已报销</div></div>'+
    '<div class="card"><h3>⏳ 待报销</h3>'+(pending.length?pending.map(row).join(''):'<div class="empty">没有待报销项目</div>')+'</div>'+
    (done.length?'<div class="card"><h3>✅ 已报销</h3>'+done.slice(0,50).map(row).join('')+'</div>':'')+
@@ -2443,7 +2443,7 @@ function renderInvest(){
   $('app').innerHTML=
    backBar('投资','基金 · 股票 · 黄金 · 其他','assets')+
    '<div class="card"><div class="small">投资总市值（折算人民币）</div>'+
-   '<div style="font-size:23px;font-weight:800;margin:2px 0">¥'+fmt(totalCny)+'</div>'+
+   '<div style="font-size:23px;font-weight:600;margin:2px 0">¥'+fmt(totalCny)+'</div>'+
    '<div class="small">总成本 ¥'+fmt(costCny)+' · 浮动盈亏 <b style="color:'+(totalCny-costCny>=0?'#1f9d55':'#e0492f')+'">'+(totalCny-costCny>=0?'+':'')+fmt(totalCny-costCny)+'</b></div>'+
    (S.investments.length?'<div class="ios-list" style="margin:13px 0 0">'+currencySummaryHtml(byCur)+'</div>':'')+'</div>'+
    (groups||'<div class="card"><div class="empty">还没有投资记录<br>添加基金、股票、黄金等持仓，支持多币种</div></div>')+
@@ -2512,7 +2512,7 @@ function renderDeposits(){
   $('app').innerHTML=
    backBar('定期','定期存款 · 支持多币种','assets')+
    '<div class="card"><div class="small">定期总本金（折算人民币）</div>'+
-   '<div style="font-size:23px;font-weight:800;margin:2px 0">¥'+fmt(totalCny)+'</div>'+
+   '<div style="font-size:23px;font-weight:600;margin:2px 0">¥'+fmt(totalCny)+'</div>'+
    (S.deposits.length?'<div class="ios-list" style="margin:13px 0 0">'+currencySummaryHtml(byCur)+'</div>':'')+'</div>'+
    '<div class="card"><h3>🏦 定期存款 <span class="small">('+list.length+')</span></h3>'+
    (list.length?list.map(function(x){
@@ -2992,7 +2992,7 @@ function renderSubs(){
   $('app').innerHTML=
    backBar('订阅管理','AI 会员、Spotify 等每月订阅一目了然','assets')+
    '<div class="card"><div class="small">每月订阅总支出（折算人民币）</div>'+
-   '<div style="font-size:23px;font-weight:800;margin:2px 0">¥'+fmt(monthly)+'</div>'+
+   '<div style="font-size:23px;font-weight:600;margin:2px 0">¥'+fmt(monthly)+'</div>'+
    '<div class="small">'+active.length+' 个启用中 · 共 '+subs.length+' 个订阅 · 到期自动生成账目并提前 '+(S.settings.subRemindDays||3)+' 天系统提醒（每个订阅可单独设置）</div></div>'+
    (cards||'<div class="card"><div class="empty">还没有订阅<br>添加 AI 会员、Spotify 等，指定账户和每月扣款日</div></div>')+
    '<button class="btn" onclick="openSubForm(null)">＋ 新增订阅</button>';
@@ -3760,7 +3760,7 @@ function catSectionHtml(isEdit){
     }).join('')+'</div>';
   var subs=cats[form.cat1]||[];
   if(subs.length){
-    html+='<div class="sub-wrap"><div class="small" style="margin-bottom:8px;font-weight:700">'+esc(form.cat1)+' · 二级分类（点选）</div><div class="chips">'+
+    html+='<div class="sub-wrap"><div class="small" style="margin-bottom:8px;font-weight:600">'+esc(form.cat1)+' · 二级分类（点选）</div><div class="chips">'+
      subs.map(function(c){
        return '<button class="chip '+(form.cat2===c?'on':'')+'" data-sub="'+esc(c)+'" onclick="pickCat2(this.dataset.sub,'+(isEdit?'true':'false')+')">'+esc(c)+'</button>';
      }).join('')+'</div></div>';
@@ -3801,7 +3801,7 @@ function linkedRefundHtml(){
   var orig=form.refundOf?txById(form.refundOf):null;
   if(orig)
     return '<div class="rec" style="margin-bottom:10px">↩️ 已关联支出：'+orig.date.slice(0,10)+' '+esc(orig.cat1)+(orig.cat2?' · '+esc(orig.cat2):'')+' '+moneyText(orig.amount,orig.currency)+
-     ' <a href="javascript:void(0)" onclick="unlinkRefund()" style="color:#e0492f;font-weight:700">解除关联</a></div>';
+     ' <a href="javascript:void(0)" onclick="unlinkRefund()" style="color:#e0492f;font-weight:600">解除关联</a></div>';
   return '<div class="rec" style="margin-bottom:10px">↩️ 未关联到具体支出（不单独显示，不计入收支）</div>';
 }
 function drawTxForm(isEdit){
@@ -4297,7 +4297,7 @@ function aiStripHtml(){
    '<div class="ai-avatar">✨</div>'+
    '<div style="flex:1;min-width:0"><div class="ai-strip-title">'+greetingText()+'，我是你的记账助手</div>'+
    '<div class="ai-strip-tip">'+esc(aiStripTip())+'</div></div>'+
-   '<span class="chev" style="color:#c7bda6;font-weight:700">›</span></div>';
+   '<span class="chev" style="color:#c7bda6;font-weight:600">›</span></div>';
 }
 function aiAdviceCardHtml(){
   var adv=S.aiAdvice;
@@ -4378,7 +4378,7 @@ function drawAiChat(){
   var hist='';
   if(aiHistOpen){
     var past=(S.aiChats||[]).filter(function(c){return c.id!==aiSession.id;});
-    hist='<div class="ai-history"><div class="small" style="font-weight:700;margin-bottom:7px">对话历史</div>'+
+    hist='<div class="ai-history"><div class="small" style="font-weight:600;margin-bottom:7px">对话历史</div>'+
      (past.length?past.map(function(c){
        var first=c.msgs.filter(function(m){return m.role==='user';})[0];
        return '<div class="ios-row" data-id="'+esc(c.id)+'" onclick="loadAiSession(this.dataset.id)">'+
@@ -4387,7 +4387,7 @@ function drawAiChat(){
      }).join(''):'<div class="small">还没有历史对话</div>')+'</div>';
   }
   openSheet('<div class="sheet-title">✨ AI 记账助手'+
-   '<span class="small" style="font-weight:600;margin-left:8px">'+(aiConfigured()?esc(S.settings.ai.model):'本地模式')+'</span>'+
+   '<span class="small" style="font-weight:500;margin-left:8px">'+(aiConfigured()?esc(S.settings.ai.model):'本地模式')+'</span>'+
    '<button onclick="closeSheet()">✕</button></div>'+
    '<div class="ai-chat" id="ai-chat">'+aiSession.msgs.map(aiMsgHtml).join('')+
    (aiBusy?'<div class="ai-msg assistant"><div class="ai-bubble">正在思考…</div></div>':'')+
