@@ -29,7 +29,7 @@ if [ ! -f "$KS" ]; then
     -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=MyAccounting, O=Personal, C=CN"
   echo "keystore created at $KS - back it up, upgrades must use the same key"
 fi
-$BT/apksigner sign --ks "$KS" --ks-pass pass:"$KS_PASS" --key-pass pass:"$KS_PASS" --out zhangfangxiansheng.apk $OUT/aligned.apk
-$BT/apksigner verify --verbose zhangfangxiansheng.apk | head -8
-$BT/aapt2 dump badging zhangfangxiansheng.apk | head -6
-ls -la zhangfangxiansheng.apk
+$BT/apksigner sign --ks "$KS" --ks-pass pass:"$KS_PASS" --key-pass pass:"$KS_PASS" --out tiequanzhangben.apk $OUT/aligned.apk
+$BT/apksigner verify --verbose tiequanzhangben.apk | head -8
+$BT/aapt2 dump badging tiequanzhangben.apk | head -6
+ls -la tiequanzhangben.apk
