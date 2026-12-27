@@ -327,7 +327,7 @@ body{font-size:14px}
 body.theme-fresh{background:radial-gradient(420px 300px at 8% -40px,rgba(147,197,253,.5),transparent 65%),radial-gradient(460px 340px at 105% 12%,rgba(167,243,208,.45),transparent 65%),linear-gradient(180deg,#e8f4fd 0,#eef7f2 260px,#f2f5f3 100%);background-attachment:fixed}
 body.theme-simple{background:linear-gradient(180deg,#f7f5f1 0,#f1efe9 100%);background-attachment:fixed}
 
-/* ===== 1.3.2 账房先生 ===== */
+/* ===== 铁拳账本 ===== */
 /* 账户头像：五列网格 + SVG 徽章 */
 .badge-grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px 4px}
 .badge-grid5 .badge-cell{padding:8px 1px 6px;border-radius:16px}
@@ -412,6 +412,9 @@ body.theme-simple{background:linear-gradient(180deg,#f7f5f1 0,#f1efe9 100%);back
 .tx{padding:8px 2px;border-bottom:1px solid rgba(120,100,60,.2)}
 .tx .amt{font-size:13.5px}
 .tx .amt-cny{font-size:10.5px}
+/* 账目余额小字：金额下方灰色，不挤占金额 */
+.tx .amt-bal{font-size:10.5px;color:#a2947a;font-weight:600;margin-top:2px;white-space:nowrap}
+.refund-sub .rs-bal{color:#a2947a;font-size:11px;font-weight:600;flex:none;white-space:nowrap}
 /* 3. 账户图标六列网格 + SVG 复刻徽章 */
 .badge-grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 2px}
 .badge-grid6 .badge-cell{padding:7px 1px 5px;border-radius:14px;background:transparent}
@@ -431,3 +434,20 @@ body.theme-simple{background:linear-gradient(180deg,#f7f5f1 0,#f1efe9 100%);back
 .topbar-actions{display:flex;gap:8px;align-items:center;flex:none}
 .icon-btn-badge{position:relative}
 .icon-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e0492f;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+/* 本轮：导航图标 / 主页订阅压缩 / 目标压缩 / 订阅图标 */
+#tabbar button .ti{display:block;width:23px;height:23px;margin:0 auto 1px;line-height:0}
+#tabbar button .ti svg{width:100%;height:100%}
+#tabbar button{color:#9a8f7d}
+#tabbar button:not(.on) .ti{opacity:.55}
+#tabbar button.on{color:#d97706}
+#tabbar button.on .ti{opacity:1}
+.card.home-subs{padding:10px 14px 8px}
+.card.home-subs h3{font-size:14.5px;margin-bottom:2px}
+.home-sub-row{border:none!important;padding:5px 0!important;cursor:pointer;gap:8px}
+.home-subs-fold{display:block;width:100%;border:none;background:none;font-family:inherit;font-size:12px;color:#b45309;padding:6px 0 2px;cursor:pointer;text-align:center}
+.goal-card.goal-home{flex:0 0 58%;padding:9px 12px;border-radius:18px}
+.sub-ic{display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:0}
+.sub-ic svg{width:100%;height:100%}
+.sub-ic-def{font-size:18px;line-height:1}
+.pick-check{width:24px;height:24px;border-radius:50%;border:2px solid rgba(180,140,70,.45);flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:rgba(255,255,255,.7)}
+.pick-check.on{background:linear-gradient(135deg,#ffb02e,#f57c1f);border-color:transparent}

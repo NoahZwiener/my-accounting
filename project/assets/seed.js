@@ -1,6 +1,3 @@
-// Seed data placeholder for the public source release.
-// The author's real historical bills are NOT included in this repository.
-// To bundle your own seed data, replace this with:
-//   window.SEED_TXS = [ [date, type, amount, cat1, cat2, account, remark, merchant, tags, toAccount, origId], ... ];
-// With an empty array the app starts with default accounts (zero balances) and no bills.
-window.SEED_TXS = [];
+/* 铁拳账本 1.3.4 起空种子：全新安装为干净账本，不带任何历史账单；
+   旧版数据经「我的 → 数据管理」导出 JSON 后在此导入迁移。 */
+window.SEED_TXS=[];
