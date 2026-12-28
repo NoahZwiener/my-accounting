@@ -1,1 +1,9 @@
-{"_rule":"默认静默迭代：每次发新版不要动这个文件，用户不会收到更新弹窗。只有用户明确说明要发布「推荐更新」版本时，才把 versionCode / recommendedVersion / notes / downloadUrl 提升到该版本并推送到仓库 main 分支。app 启动时拉取本文件，清单 versionCode 大于当前版本才弹窗提醒。","app":"铁拳账本","downloadUrl":"https://github.com/NoahZwiener/my-accounting/releases","notes":"当前推荐版本为 1.3.3-demo。","recommendedVersion":"1.3.3-demo","updatedAt":"2026-12-27","versionCode":9}
+{
+  "_rule": "默认静默迭代：每次发新版不要动这个文件，用户不会收到更新弹窗。只有用户明确说明要发布「推荐更新」版本时，才把 versionCode / recommendedVersion / notes / downloadUrl 提升到该版本并推送到仓库 main 分支。app 启动时拉取本文件，清单 versionCode 大于当前版本才弹窗提醒。",
+  "app": "铁拳账本",
+  "downloadUrl": "https://github.com/NoahZwiener/my-accounting/releases/tag/v1.3.6",
+  "notes": "铁拳账本 1.3.6：信贷账户与剩余应还、订阅自定义周期与历史管理、目标/账户封面、每笔计入收支开关、账单搜索与内置数字键盘、界面降密度。",
+  "recommendedVersion": "1.3.6",
+  "updatedAt": "2026-12-28",
+  "versionCode": 12
+}

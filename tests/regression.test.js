@@ -279,7 +279,7 @@ test('P0-3: dynamic strings with quotes and HTML payloads render safely via data
   const goalHtml = app.run('goalCard(S.goals[S.goals.length - 1])');
   assert.doesNotMatch(goalHtml, /expression\(alert/i);
   assert.doesNotMatch(goalHtml, /<u>g<\/u>/i);
-  assert.match(goalHtml, /onclick="openGoalEdit\(this\.dataset\.id\)"/);
+  assert.match(goalHtml, /onclick="openGoalDetail\(this\.dataset\.id\)"/);
 
   // catSectionHtml
   app.run("form = { type: 'expense', cat1: __evil, cat2: __evil };");
@@ -298,7 +298,7 @@ test('P0-3: dynamic strings with quotes and HTML payloads render safely via data
   app.run('openBudget()');
   const budHtml = app.elements.get('sheet').innerHTML;
   assert.doesNotMatch(budHtml, /<img\s+src=x/i);
-  assert.match(budHtml, /class="bud-input"/);
+  assert.match(budHtml, /class="bud-input num-input"/);
 
   // renderStats category & tags tabs
   app.run("S.settings.statTab='category'; setStatMode('all');");
@@ -461,8 +461,8 @@ test('P1-7: refund multi-currency conversion, matchRefunds CNY compare, over-ref
   // refundSectionHtml shows converted USD amounts (70 CNY / 7.0 = 10 USD refunded, 90 USD net)
   app.run("form = JSON.parse(JSON.stringify(txById('e_usd')));");
   const rHtml = app.run('refundSectionHtml()');
-  assert.match(rHtml, /已退 \$10\.00 USD/);
-  assert.match(rHtml, /净支出 \$90\.00 USD/);
+  assert.match(rHtml, /↩️ 退款.*\$10\.00 USD/);
+  assert.match(rHtml, /净 \$90\.00 USD/);
 
   // matchRefunds compares in CNY (100 JPY = 5 CNY must NOT exact-match 100 USD = 700 CNY)
   const score = app.run(`refundScore(
@@ -730,7 +730,7 @@ test('uploaded icon: validIconImg, render priority, migrate sanitize, export rou
   // 选择面板有上传入口，移除后回内置
   app.run('openAccount(S.accounts[0].id)');
   assert.match(app.elements.get('sheet').innerHTML, /上传图片/);
-  assert.match(app.elements.get('sheet').innerHTML, /移除，改用内置图标/);
+  assert.match(app.elements.get('sheet').innerHTML, /移除上传图标/);
   app.run('removeAcctIconImg(true)');
   assert.equal(app.run('acctForm.iconImg'), '');
 });
@@ -747,8 +747,8 @@ test('goal marks: percent of balance, segmented thin bar, over-balance cap, dele
     ];
   `);
   const html = app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='银行账户')[0])");
-  assert.match(html, /买车目标 ¥3,200\.00 · 占 32%/);
-  assert.match(html, /旅行 ¥800\.00 · 占 8%/);
+  assert.match(html, /买车目标 ¥3,200\.00 · 32%/);
+  assert.match(html, /旅行 ¥800\.00 · 8%/);
   assert.match(html, /goal-mark-bar/);
   assert.match(html, /width:32\.00%/);
   // 无标记账户不显示
@@ -756,7 +756,7 @@ test('goal marks: percent of balance, segmented thin bar, over-balance cap, dele
   // 超余额：条封顶 100%，文字标注超余额
   app.run("S.goals[0].allocations[0].amount = 12800;");
   const over = app.run("goalMarksHtml(S.accounts.filter(x=>x.name==='银行账户')[0])");
-  assert.match(over, /占 128%（超余额）/);
+  assert.match(over, /128%/);
   assert.match(over, /width:100\.00%/);
   // 攒一笔流水删除回滚标注（syncSaveAllocation dir=-1）
   app.run(`
@@ -784,10 +784,10 @@ test('assets topbar: fx and archived icon buttons, no fx card / archived module 
   // 汇率页可打开且含汇率卡
   app.run("go('fx')");
   assert.match(app.elements.get('app').innerHTML, /实时汇率/);
-  assert.match(app.elements.get('app').innerHTML, /手动改汇率/);
+  assert.match(app.elements.get('app').innerHTML, /editManualRate/);
   // 归档页可打开
   app.run("go('archived')");
-  assert.match(app.elements.get('app').innerHTML, /归档 \/ 隐藏账户/);
+  assert.match(app.elements.get('app').innerHTML, /归档 \/ 隐藏/);
 });
 
 // ---------- 用户图标包 + 主页订阅/目标 ----------
@@ -821,7 +821,7 @@ test('user icon pack: 71 badges mapped, new badges, removed hidden with fallback
   for (const svg of svgs) { assert.doesNotMatch(svg, /<script|on\w+=|href="http/); }
 });
 
-test('home: subscription module only within 7 days; goal card goes to management', () => {
+test('home: subscription module only within 7 days; goal card single, arrow management', () => {
   const app = createApp();
   app.run(`S.goals=[{id:'g_car',name:'买车',target:130000,deadline:'2027-06-21',icon:'🚗',color:'#f59a1d',allocations:[]}];`);
   // 无订阅 / 7 天内无到期: 主页整块隐藏省空间
@@ -831,16 +831,17 @@ test('home: subscription module only within 7 days; goal card goes to management
   app.run(`(function(){var d=new Date(),now=new Date();d.setDate(d.getDate()+20);var gen=(d.getMonth()!==now.getMonth())?[now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')]:[];S.subs=[{id:'s_far',name:'Spotify',amount:15,currency:'CNY',period:'month',day:d.getDate(),account:'微信账户',active:true,autoCharge:true,generatedPeriods:gen,autoSince:'2020-01-01',icon:''}];})(); go('home');`);
   html = app.elements.get('app').innerHTML;
   assert.doesNotMatch(html, /home-subs/);
-  // 目标卡(主页)点击进管理, 管理页点击进编辑
+  // 目标卡点击进单个目标详情, 只有右上角箭头进目标管理(全部)
   const homeCard = app.run('goalCard(S.goals[0],true)');
-  assert.match(homeCard, /onclick="go\('goals'\)"/);
+  assert.match(homeCard, /onclick="openGoalDetail\(this\.dataset\.id\)"/);
   assert.doesNotMatch(homeCard, /openGoalEdit/);
   html = app.elements.get('app').innerHTML;
-  assert.match(html, /goal-card[^>]*onclick="go\('goals'\)"/);
+  assert.match(html, /goal-card[^>]*onclick="openGoalDetail\(this\.dataset\.id\)"/);
+  assert.match(html, /onclick="go\('goals'\)" aria-label="目标管理"/, 'arrow to management');
   app.run("go('goals');");
   html = app.elements.get('app').innerHTML;
-  assert.match(html, /目标管理/);
-  assert.match(html, /goal-card[^>]*onclick="openGoalEdit\(this\.dataset\.id\)"/);
+  assert.match(html, /goalMenu/, 'goal dots menu');
+  assert.match(html, /goal-card[^>]*onclick="openGoalDetail\(this\.dataset\.id\)"/);
   assert.match(html, /攒一笔/);
   // 管理页攒一笔入口打开 save 表单
   app.run('openSaveRecord();');
@@ -871,23 +872,23 @@ test('home subs: due<=7 sorted, max 3, fold expands; goal-home compact', () => {
   `);
   let html = app.elements.get('app').innerHTML;
   assert.match(html, /home-subs/);
-  assert.match(html, /7 天内到期/);
+  assert.match(html, /🔁 订阅/);
   // 排序: Spotify(1) < 健身房(3) < 宽带(5)，第 4/5 个折叠
-  const seg = html.slice(html.indexOf('home-subs'), html.indexOf('攒钱目标'));
+  const seg = html.slice(html.indexOf('home-subs'), html.indexOf('🎯 目标'));
   assert.ok(seg.indexOf('Spotify') < seg.indexOf('健身房'), seg.slice(0,400));
   assert.ok(seg.indexOf('健身房') < seg.indexOf('宽带'));
   assert.ok(!seg.includes('iCloud'), '4th folded');
   assert.ok(!seg.includes('房租'), '>7 days hidden');
   assert.ok(!seg.includes('停车费'), 'inactive hidden');
-  assert.match(html, /还有 2 个 7 天内到期，展开/);
+  assert.match(html, /还有 2 个 ▾/);
   assert.match(html, /homeSubsExpanded=!homeSubsExpanded/);
   app.run('homeSubsExpanded=true; renderHome();');
   html = app.elements.get('app').innerHTML;
   assert.ok(html.slice(html.indexOf('home-subs'),html.indexOf('攒钱目标')).includes('iCloud'));
   assert.match(html, /收起/);
-  // 目标主页卡压缩类 + 点击进管理
+  // 目标主页卡压缩类 + 点击进单个目标
   assert.match(html, /goal-card goal-mini goal-home/);
-  assert.match(html, /goal-home[^>]*onclick="go\('goals'\)"/);
+  assert.match(html, /goal-home[^>]*onclick="openGoalDetail\(this\.dataset\.id\)"/);
 });
 
 test('nav icons + sub icons: pack2 replaces, auto match, manual pick, persist', () => {
@@ -918,6 +919,9 @@ test('nav icons + sub icons: pack2 replaces, auto match, manual pick, persist', 
   app.run(`S.subs=[{id:'s1',name:'Spotify',amount:15,currency:'CNY',period:'month',day:1,account:'微信账户',active:true,autoCharge:true,generatedPeriods:[],autoSince:'2020-01-01',icon:'youtube'}];`);
   assert.equal(app.run('subIconId(S.subs[0])'), 'youtube');
   app.run("openSubForm('s1');");
+  assert.match(app.elements.get('sheet').innerHTML, /更多设置/, 'advanced fields collapsed');
+  assert.doesNotMatch(app.elements.get('sheet').innerHTML, /pickSubIcon/);
+  app.run("subFormMore=true; drawSubForm(true);");
   assert.match(app.elements.get('sheet').innerHTML, /pickSubIcon\(true\)/);
   assert.match(app.elements.get('sheet').innerHTML, /YouTube/);
   app.run('pickSubIcon(true);');
@@ -962,7 +966,7 @@ test('assets: multi-currency total black + gray breakdown; no archived red badge
   // 汇率缺失兜底
   app.run("S.accounts.filter(x=>x.name==='境外账户')[0].balances={USD:100,XXX:50};");
   const row2 = app.run("acctRow(S.accounts.filter(x=>x.name==='境外账户')[0],'openAcctDetail')");
-  assert.match(row2, /XXX 汇率缺失，暂按 1:1 估算/);
+  assert.match(row2, /XXX 汇率缺失/);
 });
 
 // ---------- 本轮: 木木 MUMU xlsx 导入 ----------
@@ -1033,11 +1037,11 @@ test('rename: 铁拳账本 everywhere, package/version constants in sync', () =>
   assert.doesNotMatch(home, /账房先生/);
   // 我的页脚注 + 设置页（当前版本/自动检查/检查更新）
   app.run("go('mine')");
-  assert.match(app.elements.get('app').innerHTML, /铁拳账本 1\.3\.5/);
+  assert.match(app.elements.get('app').innerHTML, /铁拳账本 1\.3\.6/);
   app.run('openSettings()');
   const sheet = app.elements.get('sheet').innerHTML;
   assert.match(sheet, /当前版本/);
-  assert.match(sheet, /铁拳账本 1\.3\.5/);
+  assert.match(sheet, /铁拳账本 1\.3\.6/);
   assert.match(sheet, /自动检查推荐更新/);
   assert.match(sheet, /checkForUpdate\(true\)/);
   assert.equal(app.getState().settings.autoCheckUpdate, true);
@@ -1062,7 +1066,7 @@ test('rename: 铁拳账本 everywhere, package/version constants in sync', () =>
   }
   assert.match(read('project/src/com/noah/tiequanzhangben/MainActivity.java'), /public void openUrl/);
   assert.match(read('preview.py'), /铁拳账本-预览\.html/);
-  assert.match(read('build.sh'), /铁拳账本v1\.3\.5\.apk/);
+  assert.match(read('build.sh'), /铁拳账本v1\.3\.6\.apk/);
   // 预置清单：推荐版本不高于当前已交付版，不会误弹；含静默迭代规则
   const upd = JSON.parse(read('update.json'));
   assert.ok(upd.versionCode <= app.run('APP_VERSION_CODE'));
@@ -1086,20 +1090,20 @@ test('update check: decision, dismiss 24h, manual bypass, fetch fail silent', as
   assert.equal(dec({ versionCode: 10 }, 9, { code: 10, at: now - 3600e3 }, true).action, 'show');
   assert.equal(dec({ versionCode: 11 }, 9, { code: 10, at: now - 3600e3 }, false).action, 'show');
 
-  const manifest = { recommendedVersion: '1.3.6', versionCode: 12,
+  const manifest = { recommendedVersion: '1.3.7', versionCode: 13,
     notes: '修复若干问题', downloadUrl: 'https://example.com/app.apk' };
   // 有推荐版本 → 弹窗（版本号/说明/去更新/暂不更新）
   app.run(`handleUpdateManifest(${JSON.stringify(manifest)}, false)`);
   const dlg = app.elements.get('dialog');
   assert.equal(dlg.classList.contains('hidden'), false);
   assert.match(dlg.innerHTML, /发现推荐更新/);
-  assert.match(dlg.innerHTML, /1\.3\.6/);
+  assert.match(dlg.innerHTML, /1\.3\.7/);
   assert.match(dlg.innerHTML, /修复若干问题/);
   assert.match(dlg.innerHTML, /去更新/);
   assert.match(dlg.innerHTML, /暂不更新/);
   // 暂不更新 → 记录关闭，自动检查不再弹，手动检查仍弹
   app.run('closeDialog()');
-  assert.equal(JSON.parse(app.storage.get('myacct_v1_update')).code, 12);
+  assert.equal(JSON.parse(app.storage.get('myacct_v1_update')).code, 13);
   app.run(`handleUpdateManifest(${JSON.stringify(manifest)}, false)`);
   assert.equal(dlg.classList.contains('hidden'), true);
   app.run(`handleUpdateManifest(${JSON.stringify(manifest)}, true)`);
@@ -1275,15 +1279,14 @@ test('sub history: alias/tag recognition, candidates, manual link/unlink, stats,
   // 历史页: 统计 + 疑似提示 + 取消关联入口
   app.run(`openSubHistory('${subId}')`);
   let sheet = app.elements.get('sheet').innerHTML;
-  assert.match(sheet, /已扣 <b>2 次<\/b>/);
-  assert.match(sheet, /累计 <b>¥916\.00<\/b>/);
-  assert.match(sheet, /平均间隔 30 天/);
-  assert.match(sheet, /发现 2 笔疑似历史账单/);
-  assert.match(sheet, /取消关联/);
+  assert.match(sheet, /2 次 · ¥916\.00/);
+  assert.match(sheet, /疑似 2/); assert.match(sheet, /dismissSubCandidate/);
+  assert.match(sheet, /aria-label="取消关联"/);
+  assert.match(sheet, /subCardMenu/, 'history dots menu');
   // 添加历史账单: 疑似置顶, 搜索筛选, 多选批量关联
   app.run(`openSubLinkPicker('${subId}')`);
   sheet = app.elements.get('sheet').innerHTML;
-  assert.match(sheet, /疑似 · 同账户\/同金额\/扣款日接近\/同分类/);
+  assert.match(sheet, /疑似/);
   assert.ok(sheet.indexOf('2026-10-02') < sheet.indexOf('2026-08-12'), 'candidates first');
   app.run("subLinkState.kw='健身卡';");
   const filtered = Array.from(app.run('subLinkCandidates().map(function(x){return x.tx.id;})'));
@@ -1418,8 +1421,7 @@ test('running balance: reverse from current, transfer both sides, refund/adjust/
   assert.match(app.run("txRow(txById('b2'))"), /amt-bal">余额 ¥1,170\.00</);
   assert.match(app.run("txRow(txById('b2'))"), /rs-bal">余额 ¥1,000\.00</, 'refund sub-entry balance');
   const trHtml = app.run("txRow(txById('b4'))");
-  assert.match(trHtml, /银行账户 余额 ¥970\.00/);
-  assert.match(trHtml, /支付宝 余额 ¥250\.00/);
+  assert.doesNotMatch(trHtml, /amt-bal/, 'transfer shows no balance line (either side)');
   assert.match(app.run("txRow(txById('c2'))"), /欠款 ¥200\.00 · 可用 ¥9,800\.00/);
   assert.match(app.run("txRow(txById('o1'))"), /余额 \$900\.00 USD/);
   assert.match(app.run("txRow(txById('o2'))"), /余额 HK\$780\.00 HKD/);
@@ -1435,4 +1437,697 @@ test('running balance: reverse from current, transfer both sides, refund/adjust/
   // 缓存失效: 改余额并 save 后重算
   app.run("acctByName('银行账户').balances.CNY=1870; acctByName('银行账户').balance=1870; save();");
   assert.equal(bal('t2'), '银行账户|CNY|1870', 'cache invalidated on save');
+});
+
+// ---------- 2026-12-28 十条反馈 ----------
+test('10items-1/2/3: hidden/archived adjust, interest category, countInStats totals', () => {
+  const app = createApp();
+  app.run(`
+    S.accounts.push({id:'a_hidden',name:'压箱底',type:'储蓄账户',currency:'CNY',rate:1,
+      balance:1000,balances:{CNY:1000},limit:0,include:true,hidden:true,archived:false,icon:'',color:'',badge:'',iconImg:''});
+    S.accounts.push({id:'a_arch',name:'旧饭卡',type:'充值账户',currency:'CNY',rate:1,
+      balance:20,balances:{CNY:20},limit:0,include:true,hidden:false,archived:true,icon:'',color:'',badge:'',iconImg:''});
+    renderArchived();
+  `);
+  assert.match(app.elements.get('app').innerHTML, /openAcctDetail/, 'archived/hidden rows go to detail');
+  // 隐藏账户调整余额 + 选利息收入分类
+  app.run("openAdjust('a_hidden'); adjustForm.newBalance=1012.34; setAdjustMode('income'); saveAdjust();");
+  let st = app.getState();
+  assert.equal(st.accounts.find(a => a.id === 'a_hidden').balances.CNY, 1012.34);
+  const interest = st.txs[st.txs.length - 1];
+  assert.equal(interest.type, 'income');
+  assert.equal(interest.cat1, '投资收益');
+  assert.equal(interest.cat2, '利息');
+  assert.equal(interest.amount, 12.34);
+  assert.equal(interest.countInStats, true);
+  assert.equal(app.run("periodSum(function(){return true;}).inc"), 12.34, 'interest counts in income');
+  // 归档账户同样可调整（余额调整不计收支）
+  app.run("openAdjust('a_arch'); adjustForm.newBalance=25; saveAdjust();");
+  st = app.getState();
+  assert.equal(st.accounts.find(a => a.id === 'a_arch').balances.CNY, 25);
+  const adj = st.txs[st.txs.length - 1];
+  assert.equal(adj.type, 'adjust');
+  assert.equal(adj.adjustSign, 1);
+  assert.equal(adj.countInStats, false);
+  // 不计收支支出：余额照常、总计/日合计排除、列表有标记
+  app.run(`
+    S.txs.push({id:'nc1',origId:'',date:todayStr()+' 10:00',type:'expense',amount:200,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:200,toCurrency:'CNY',toAmount:200,toSettleCurrency:'CNY',toSettleAmount:200,
+      cat1:'人情社交',cat2:'请客聚餐',account:'银行账户',toAccount:'',remark:'代付',merchant:'',tags:[],
+      reimburse:'none',refundOf:'',noMatch:false,countInStats:false});
+    S.txs.push({id:'nc2',origId:'',date:todayStr()+' 11:00',type:'expense',amount:50,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:50,toCurrency:'CNY',toAmount:50,toSettleCurrency:'CNY',toSettleAmount:50,
+      cat1:'餐饮食品',cat2:'正餐',account:'银行账户',toAccount:'',remark:'午餐',merchant:'',tags:[],
+      reimburse:'none',refundOf:'',noMatch:false,countInStats:true});
+  `);
+  const sum = app.run('periodSum(function(){return true;})');
+  assert.equal(sum.exp, 50, 'non-counted expense excluded from totals');
+  assert.match(app.run("txRow(txById('nc1'))"), /不计收支/);
+  assert.match(app.run("groupedTxHtml([txById('nc1'),txById('nc2')])"), /支 ¥50\.00/, 'day total excludes non-counted');
+  // 旧数据迁移默认：支出/收入计入，转账/调整不计
+  app.run("delete txById('nc2').countInStats; S=migrate(S);");
+  assert.equal(app.run("txById('nc2').countInStats"), true);
+  // 记一笔表单有计入收支开关
+  app.run("openTx('nc1');");
+  assert.match(app.elements.get('sheet').innerHTML, /计入收支/);
+  assert.match(app.elements.get('sheet').innerHTML, /txFormMenu/, 'delete/copy in dots menu');
+  assert.doesNotMatch(app.elements.get('sheet').innerHTML, /删除这笔/);
+});
+
+test('10items-4: sub anchor/nextDue/custom interval/skip/mark/dismiss', () => {
+  const app = createApp();
+  // 电话卡例子：2026-12-13 开卡花 50，每年充 15 保号 -> 下次 2027-12-13，不已到期
+  app.run(`
+    S.txs.push({id:'ph1',origId:'',date:'2026-12-13 10:00',type:'expense',amount:50,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:50,toCurrency:'CNY',toAmount:50,toSettleCurrency:'CNY',toSettleAmount:50,
+      cat1:'居住',cat2:'物业宽带',account:'支付宝',toAccount:'',remark:'电话卡开卡',merchant:'',tags:[],
+      reimburse:'none',refundOf:'',noMatch:false,countInStats:true});
+    S.subs.push({id:'sub_phone',name:'电话卡保号',aliases:['电话卡'],amount:15,currency:'CNY',period:'year',
+      day:13,month:12,account:'支付宝',cat1:'居住',cat2:'物业宽带',tags:[],remark:'',active:true,
+      autoCharge:false,remindDays:7,generatedPeriods:[],autoSince:'2026-12-28',icon:'',
+      anchorDate:'2026-12-13',nextDueDate:'',intervalN:1,intervalUnit:'year',skippedPeriods:[],paidPeriods:[]});
+  `);
+  assert.deepEqual(Array.from(app.run("subDueDates(S.subs[0],'2026-12-01','2028-06-01')")), ['2027-12-13']);
+  assert.equal(app.run("subPeriodPaid(S.subs[0],'2027-12-13')"), false, 'opening 50 does not pay the 15 renewal');
+  // 自定义每 50 天：起始 10 天前 -> 下次 40 天后；自动扣费补生成已到期一期
+  app.run(`
+    S.subs.push({id:'sub_50',name:'电话卡充值',aliases:[],amount:30,currency:'CNY',period:'custom',
+      day:1,month:1,account:'银行账户',cat1:'居住',cat2:'物业宽带',tags:[],remark:'',active:true,
+      autoCharge:true,remindDays:3,generatedPeriods:[],autoSince:addDaysStr(todayStr(),-60),icon:'',
+      anchorDate:addDaysStr(todayStr(),-60),nextDueDate:'',intervalN:50,intervalUnit:'day',
+      skippedPeriods:[],paidPeriods:[]});
+  `);
+  assert.equal(app.run('subNextDue(S.subs[1]).date'), app.run('addDaysStr(todayStr(),-10)'));
+  assert.equal(app.run('subNextDue(S.subs[1]).overdue'), true);
+  const gen = app.run('processSubscriptions().length');
+  assert.equal(gen, 1, 'custom interval auto-charge generates due period');
+  assert.equal(app.run('subNextDue(S.subs[1]).date'), app.run('addDaysStr(todayStr(),40)'));
+  assert.equal(app.run('processSubscriptions().length'), 0, 'no duplicate generation');
+  assert.ok(Math.abs(app.run('subMonthlyCNY(S.subs[1])') - 30 * 365.25 / 12 / 50) < 0.01);
+  // 标记本期已付推进排期（旧 skip 入口已合并）；改下次扣款日清除已到期
+  app.run(`
+    S.subs.push({id:'sub_m',name:'月付',aliases:[],amount:99,currency:'CNY',period:'month',day:1,month:1,
+      account:'银行账户',cat1:'休闲娱乐',cat2:'会员订阅',tags:[],remark:'',active:true,autoCharge:false,
+      remindDays:null,generatedPeriods:[],autoSince:addDaysStr(todayStr(),-90),icon:'',
+      anchorDate:addDaysStr(todayStr(),-40),nextDueDate:'',intervalN:1,intervalUnit:'month',
+      skippedPeriods:[],paidPeriods:[]});
+  `);
+  const due1 = app.run('subNextDue(S.subs[2]).date');
+  app.run("markSubPaid('sub_m');");
+  assert.notEqual(app.run('subNextDue(S.subs[2]).date'), due1, 'mark paid advances');
+  assert.equal(app.run('S.subs[2].lastMarkPaid.prevDueDate'), due1, 'undo snapshot');
+  app.run("undoMarkSubPaid('sub_m');");
+  assert.equal(app.run('subNextDue(S.subs[2]).date'), due1, 'undo restores exactly');
+  app.run("markSubPaid('sub_m');");
+  const due2 = app.run('subNextDue(S.subs[2]).date');
+  app.run("markSubPeriod('sub_m','paid');");
+  assert.notEqual(app.run('subNextDue(S.subs[2]).date'), due2, 'mark paid advances');
+  app.run("S.subs[2].nextDueDate=addDaysStr(todayStr(),20);");
+  assert.equal(app.run('subNextDue(S.subs[2]).date'), app.run('addDaysStr(todayStr(),20)'));
+  assert.equal(app.run('subNextDue(S.subs[2]).overdue'), false);
+  // 疑似忽略：不再推荐，导出/导入后仍忽略
+  app.run(`
+    S.txs.push({id:'cand1',origId:'',date:todayStr()+' 09:00',type:'expense',amount:99,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:99,toCurrency:'CNY',toAmount:99,toSettleCurrency:'CNY',toSettleAmount:99,
+      cat1:'休闲娱乐',cat2:'会员订阅',account:'银行账户',toAccount:'',remark:'健身卡',merchant:'',tags:[],
+      reimburse:'none',refundOf:'',noMatch:false,countInStats:true});
+    S.subs[2].nextDueDate=''; S.subs[2].anchorDate=''; S.subs[2].day=+todayStr().slice(8,10);
+  `);
+  assert.ok(app.run('subCandidates(S.subs[2]).length') >= 1, 'candidate suggested');
+  app.run("dismissSubCandidate('cand1','sub_m');");
+  assert.equal(app.run("subCandidates(S.subs[2]).some(function(c){return c.tx.id==='cand1';})"), false);
+  app.run('exportJSON();');
+  const exported = JSON.parse(app.savedFiles[app.savedFiles.length - 1].content);
+  assert.ok(exported.txs.find(t => t.id === 'cand1').subNoLink.includes('sub_m'), 'dismissal exported');
+  assert.equal(exported.subs.find(x => x.id === 'sub_50').intervalN, 50);
+  assert.ok(exported.subs.find(x => x.id === 'sub_m').paidPeriods.length >= 1);
+});
+
+test('10items-5: sub link picker date filter, >100 pagination, sticky save bar', () => {
+  const app = createApp();
+  app.run(`
+    for(var i=0;i<130;i++){
+      var d=addDaysStr(todayStr(),-i);
+      S.txs.push({id:'p'+i,origId:'',date:d+' 10:00',type:'expense',amount:10+i,currency:'CNY',rate:1,
+        settleCurrency:'CNY',settleAmount:10+i,toCurrency:'CNY',toAmount:10+i,toSettleCurrency:'CNY',toSettleAmount:10+i,
+        cat1:'餐饮食品',cat2:'零食',account:'微信账户',toAccount:'',remark:'小额'+i,merchant:'',tags:[],
+        reimburse:'none',refundOf:'',noMatch:false,countInStats:true});
+    }
+    S.subs.push({id:'sub_p',name:'测试订阅',aliases:[],amount:999,currency:'CNY',period:'month',day:1,month:1,
+      account:'银行账户',cat1:'休闲娱乐',cat2:'会员订阅',tags:[],remark:'',active:true,autoCharge:false,
+      remindDays:null,generatedPeriods:[],autoSince:todayStr(),icon:'',anchorDate:'',nextDueDate:'',
+      intervalN:1,intervalUnit:'month',skippedPeriods:[],paidPeriods:[]});
+    openSubLinkPicker('sub_p');
+  `);
+  let sheet = app.elements.get('sheet').innerHTML;
+  assert.match(sheet, /sticky-bar/, 'sticky save bar present');
+  assert.match(sheet, /sl-confirm-top/);
+  assert.doesNotMatch(sheet, /开始日期/, 'filters collapsed by default');
+  app.run('subLinkState.showFilters=true; drawSubLinkPicker();');
+  sheet = app.elements.get('sheet').innerHTML;
+  assert.match(sheet, /开始日期/);
+  assert.match(sheet, /加载更多/);
+  assert.equal(app.run('subLinkCandidates().length'), 130);
+  assert.match(app.run('subLinkListHtml()'), /已显示 50 笔/);
+  app.run('subLinkState.shown+=50;');
+  assert.match(app.run('subLinkListHtml()'), /已显示 100 笔/);
+  app.run('subLinkState.shown+=50;');
+  assert.match(app.run('subLinkListHtml()'), /已显示 130 笔/, 'all >100 reachable');
+  assert.doesNotMatch(app.run('subLinkListHtml()'), /加载更多/);
+  // 具体日期范围筛选
+  app.run("subLinkState.from=addDaysStr(todayStr(),-9); subLinkState.to=todayStr();");
+  assert.equal(app.run('subLinkCandidates().length'), 10);
+  app.run("subLinkQuickRange('all');");
+  assert.equal(app.run('subLinkCandidates().length'), 130);
+});
+
+test('10items-6: goal breakdown by account', () => {
+  const app = createApp();
+  app.run(`
+    S.goals.push({id:'g1',name:'买车',target:130000,deadline:'',icon:'🚗',color:'#f59a1d',
+      allocations:[{account:'银行账户',amount:20000,currency:'CNY',txId:'s1'},
+                   {account:'支付宝',amount:10000,currency:'CNY',txId:'s2'},
+                   {account:'',amount:5000,currency:'CNY'}]});
+    openGoalDetail('g1');
+  `);
+  const rows = app.run('goalAllocByAccount(S.goals[0])');
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].account, '银行账户');
+  assert.ok(Math.abs(rows[0].share - 20000 / 35000 * 100) < 0.01);
+  let html = app.elements.get('app').innerHTML;
+  assert.doesNotMatch(html, /已攒金额在哪些账户/);
+  assert.match(html, /账户分布/, 'distribution header');
+  assert.doesNotMatch(html, /57%/, 'distribution collapsed by default');
+  app.run("toggleGoalBreakdown('g1');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /银行账户/);
+  assert.match(html, /57%/);
+  assert.match(html, /goalMenu/, 'goal dots menu');
+  assert.match(html, /openAcctDetail/, 'tap account goes to account detail');
+  assert.match(html, /已攒现金/);
+});
+
+test('10items-7/8: credit cycle, current due, repay default account, annual fee, menu', () => {
+  const app = createApp();
+  app.run(`
+    var billDay=+addDaysStr(todayStr(),-5).slice(8,10);
+    S.accounts.push({id:'a_credit',name:'招行信用卡',type:'信贷账户',currency:'CNY',rate:1,
+      balance:-1088,balances:{CNY:-1088},limit:30000,include:true,hidden:false,archived:false,
+      icon:'',color:'',badge:'',iconImg:'',billingDay:billDay,
+      repayDay:+addDaysStr(todayStr(),15).slice(8,10),
+      annualFeeAmount:300,annualFeeMonth:3,annualFeeDay:15,lastRepayAccount:''});
+    function ctx(id,daysAgo,type,amount,extra){
+      var t={id:id,origId:'',date:addDaysStr(todayStr(),-daysAgo)+' 10:00',type:type,amount:amount,
+        currency:'CNY',rate:1,settleCurrency:'CNY',settleAmount:amount,toCurrency:'CNY',toAmount:amount,
+        toSettleCurrency:'CNY',toSettleAmount:amount,cat1:'购物消费',cat2:'数码电子',
+        account:'招行信用卡',toAccount:'',remark:'消费',merchant:'',tags:[],reimburse:'none',
+        refundOf:'',noMatch:false,countInStats:true};
+      if(extra)for(var k in extra)t[k]=extra[k];
+      return t;
+    }
+    S.txs.push(ctx('c1',20,'expense',500),ctx('c2',8,'expense',888),
+      ctx('c3',2,'transfer',300,{account:'银行账户',toAccount:'招行信用卡',cat1:'转账',
+        cat2:'信用卡还款',creditRepay:true,countInStats:false,remark:'还款'}));
+    openAcctDetail('a_credit');
+  `);
+  const info = app.run("creditInfo(acctById('a_credit'))");
+  assert.equal(info.cycleCharges, 1388);
+  assert.equal(info.repaidSince, 300);
+  assert.equal(info.currentDue, 1088, 'last cycle charges minus repayments since billing');
+  assert.equal(info.totalDebt, 1088);
+  assert.equal(info.avail, 30000 - 1088);
+  let html = app.elements.get('app').innerHTML;
+  assert.match(html, /剩余应还/);
+  assert.doesNotMatch(html, /本期应还/);
+  assert.match(html, /总欠款/);
+  assert.match(html, /可用 ¥28,912/, 'small meta line');
+  assert.match(html, /credit-meta/);
+  assert.doesNotMatch(html, /credit-split/, 'no split column card');
+  assert.match(html, /额度 ¥30,000/);
+  assert.match(html, /credit-hero/, 'gradient hero card');
+  assert.match(html, /自然月/); assert.match(html, /账单日/);
+  assert.match(html, /cycle-card/, 'bills grouped in cycle cards');
+  assert.match(html, /未出账/); assert.match(html, /已出账/);
+  assert.match(html, /credit-actions/, 'floating action bar');
+  assert.match(html, /去还款/);
+  assert.match(html, /acctMenu/, 'three-dot menu');
+  assert.match(html, /openBillSearchBtn/, 'search button');
+  assert.match(html, /年费/);
+  // 月末出账日 31 号在 2 月钳制
+  app.run("acctById('a_credit').billingDay=31;");
+  const feb = app.run("creditInfo(acctById('a_credit'),'2027-02-15')");
+  assert.equal(feb.lastBilling, '2027-01-31');
+  assert.equal(feb.nextBilling, '2027-02-28');
+  app.run("acctById('a_credit').billingDay=+addDaysStr(todayStr(),-5).slice(8,10);");
+  // 还款：默认上次还款账户，金额=剩余应还，生成不计收支转账
+  assert.equal(app.run("lastRepayAccountOf(acctById('a_credit'))"), '银行账户');
+  const bankBefore = app.run("acctByName('银行账户').balances.CNY");
+  app.run("openRepay('a_credit');");
+  assert.equal(app.run('repayForm.account'), '银行账户');
+  assert.equal(parseFloat(app.run('repayForm.amount')), 1088);
+  app.run('saveRepay();');
+  const st = app.getState();
+  const repay = st.txs[st.txs.length - 1];
+  assert.equal(repay.type, 'transfer');
+  assert.equal(repay.creditRepay, true);
+  assert.equal(repay.countInStats, false);
+  assert.equal(st.accounts.find(a => a.id === 'a_credit').balances.CNY, 0, 'debt cleared');
+  assert.equal(app.run("acctByName('银行账户').balances.CNY"), bankBefore - 1088);
+  assert.equal(st.accounts.find(a => a.id === 'a_credit').lastRepayAccount, '银行账户');
+  // 三点菜单与年费
+  app.run("acctMenu('a_credit');");
+  const picker = app.elements.get('picker').innerHTML;
+  for (const label of ['编辑账户', '设置年费', '归档', '隐藏', '删除']) assert.match(picker, new RegExp(label));
+  assert.equal(app.run("annualFeeNextDate({annualFeeAmount:300,annualFeeMonth:2,annualFeeDay:31},'2027-01-01')"), '2027-02-28');
+  assert.equal(app.run("annualFeeNextDate({annualFeeAmount:0,annualFeeMonth:3,annualFeeDay:15})"), '');
+  // 信贷字段随导出保留
+  app.run('exportJSON();');
+  const exported = JSON.parse(app.savedFiles[app.savedFiles.length - 1].content);
+  const credit = exported.accounts.find(a => a.id === 'a_credit');
+  assert.ok(credit.billingDay && credit.repayDay && credit.annualFeeAmount === 300);
+});
+
+test('10items-9/10: search buttons on bill surfaces, built-in keypad everywhere', () => {
+  const app = createApp();
+  const surfaces = [
+    ['renderHome()', /openBillSearchBtn/],
+    ['renderCalendar()', /openBillSearchBtn/],
+    ["openList({},'全部账单')", /focusListSearch/],
+    ['renderStats()', /openBillSearchBtn/],
+    ["go('loans')", /openBillSearchBtn/],
+    ["go('reimburse')", /openBillSearchBtn/],
+    ["go('goals')", /openBillSearchBtn/],
+    ["go('subs')", /openBillSearchBtn/],
+  ];
+  for (const [code, re] of surfaces) {
+    app.run(code);
+    assert.match(app.elements.get('app').innerHTML, re, code + ' has search button');
+  }
+  // 搜索范围过滤与清除
+  app.run(`
+    S.txs.push({id:'q1',origId:'',date:todayStr()+' 10:00',type:'expense',amount:42,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:42,toCurrency:'CNY',toAmount:42,toSettleCurrency:'CNY',toSettleAmount:42,
+      cat1:'餐饮食品',cat2:'正餐',account:'银行账户',toAccount:'',remark:'牛肉面',merchant:'',tags:[],
+      reimburse:'none',refundOf:'',noMatch:false,countInStats:true});
+    openBillSearch({account:'银行账户',title:'搜索'});
+    billSearchState.q='牛肉';
+  `);
+  assert.equal(app.run('billSearchResults().length'), 1);
+  app.run("billSearchState.q='不存在的词';");
+  assert.equal(app.run('billSearchResults().length'), 0);
+  // 键盘：表达式计算、回填、触发 oninput、保持 sheet 滚动
+  app.elements.get('sheet').classList.remove('hidden');
+  app.elements.get('sheet').scrollTop = 123;
+  app.run(`
+    window.__kpEl={value:'10',dataset:{decimals:'2',numTitle:'金额'},fired:0,
+      oninput:function(){this.fired++;}};
+    openNumPadInput(window.__kpEl);
+    numPadPress('+'); numPadPress('5'); numPadPress('×'); numPadPress('2'); numPadPress('完成');
+  `);
+  assert.equal(app.run('window.__kpEl.value'), '20', '10+5x2 evaluated');
+  assert.equal(app.run('window.__kpEl.fired'), 1, 'input event fired for sync handlers');
+  assert.equal(app.elements.get('sheet').scrollTop, 123, 'scroll preserved');
+  // 负数与整数钳制
+  app.run(`
+    window.__kpEl2={value:'',dataset:{decimals:'0',min:'1',max:'31'},oninput:function(){}};
+    openNumPadInput(window.__kpEl2);
+    numPadPress('9'); numPadPress('9'); numPadPress('完成');
+  `);
+  assert.equal(app.run('window.__kpEl2.value'), '31', 'clamped to max');
+  // 源码审计：无原生数字键盘/对话框/下拉/日期输入
+  assert.doesNotMatch(APP_CODE, /type="number"/);
+  assert.doesNotMatch(APP_CODE, /<select/);
+  assert.doesNotMatch(APP_CODE, /type="(date|datetime-local|time)"/);
+  assert.doesNotMatch(APP_CODE, /(^|[^a-zA-Z])alert\(/);
+  assert.doesNotMatch(APP_CODE, /(^|[^a-zA-Z])prompt\(/);
+  assert.ok((APP_CODE.match(/openNumPadInput\(this\)/g) || []).length >= 31, 'all amount fields use keypad');
+});
+
+
+// ---------- UI 降密度轮: 剩余应还/信贷参考图/三点菜单 ----------
+test('ui-density: credit tabs+collapse, sub/goal menus, no old label', () => {
+  assert.doesNotMatch(APP_CODE, /本期应还/, 'old label gone from source');
+  assert.match(APP_CODE, /剩余应还/);
+  const app = createApp();
+  app.run(`
+    S.accounts.push({id:'a_cr',name:'测试信用卡',type:'信贷账户',currency:'CNY',rate:1,
+      balance:-500,balances:{CNY:-500},limit:10000,include:true,hidden:false,archived:false,
+      icon:'',color:'#c8102e',badge:'',iconImg:'',billingDay:23,repayDay:12,
+      annualFeeAmount:0,annualFeeMonth:0,annualFeeDay:0,lastRepayAccount:''});
+    function ctx(id,date,amount){
+      return {id:id,origId:'',date:date,type:'expense',amount:amount,currency:'CNY',rate:1,
+        settleCurrency:'CNY',settleAmount:amount,toCurrency:'CNY',toAmount:amount,
+        toSettleCurrency:'CNY',toSettleAmount:amount,cat1:'购物消费',cat2:'数码电子',
+        account:'测试信用卡',toAccount:'',remark:'消费'+id,merchant:'',tags:[],reimburse:'none',
+        refundOf:'',noMatch:false,countInStats:true};
+    }
+    S.txs.push(ctx('u1','2026-12-25 10:00',200),ctx('u2','2026-12-10 10:00',300),
+      ctx('u3','2026-11-10 10:00',100));
+    creditTab='billing'; creditExpanded={};
+    openAcctDetail('a_cr');
+  `);
+  let html = app.elements.get('app').innerHTML;
+  assert.match(html, /剩余应还 ›/);
+  assert.match(html, /还款日 1月12日|还款日 12月12日/);
+  assert.match(html, /2027年1月/);
+  assert.match(html, /12月24日 ~ 1月23日/);
+  assert.match(html, /未出账/);
+  assert.ok(html.includes('消费u1'), 'current cycle expanded by default');
+  assert.ok(!html.includes('消费u2'), 'past cycle collapsed by default');
+  // 展开过去周期
+  const pastKey = app.run("creditGroups(acctById('a_cr'),displayTxs().filter(function(t){return t.account==='测试信用卡';}))[1].key");
+  app.run(`toggleCreditGroup('${pastKey}');`);
+  html = app.elements.get('app').innerHTML;
+  assert.ok(html.includes('消费u2'), 'tap expands past cycle');
+  // 收起全部 / 展开全部
+  app.run('toggleCreditAll();');
+  html = app.elements.get('app').innerHTML;
+  assert.ok(!html.includes('消费u1') && !html.includes('消费u2'), 'collapse all');
+  app.run('toggleCreditAll();');
+  html = app.elements.get('app').innerHTML;
+  assert.ok(html.includes('消费u1') && html.includes('消费u3'), 'expand all');
+  // 自然月页签
+  app.run("setCreditTab('month');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /2026年12月/);
+  assert.match(html, /12月1日 ~ 12月31日/);
+  assert.equal(app.run('creditTab'), 'month');
+  app.run("setCreditTab('billing');");
+  // 订阅卡: 无按钮行, 编辑在三点菜单, 菜单动作可达
+  app.run(`
+    S.subs.push({id:'sub_ui',name:'云盘会员',aliases:[],amount:21,currency:'CNY',period:'month',
+      day:5,month:1,account:'银行账户',cat1:'休闲娱乐',cat2:'会员订阅',tags:[],remark:'',
+      active:true,autoCharge:true,remindDays:null,generatedPeriods:[],autoSince:todayStr(),
+      icon:'',anchorDate:'',nextDueDate:'',intervalN:1,intervalUnit:'month',
+      skippedPeriods:[],paidPeriods:[]});
+    go('subs');
+  `);
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /subCardMenu/, 'sub dots menu');
+  assert.match(html, /月均 ¥/, 'streamlined info line back');
+  assert.match(html, /历史账单/, 'history action row back');
+  assert.doesNotMatch(html, /标记本期已付/, 'mark paid hidden in menu');
+  app.run("subCardMenu('sub_ui');");
+  const picker = app.elements.get('picker').innerHTML;
+  for (const label of ['编辑订阅','历史账单','标记本期已付','改下次扣款日','停用订阅','删除订阅'])
+    assert.match(picker, new RegExp(label), label);
+  app.run("toggleSubActive('sub_ui');");
+  assert.equal(app.run("subById('sub_ui').active"), false);
+  app.run("toggleSubActive('sub_ui');");
+  assert.equal(app.run("subById('sub_ui').active"), true);
+  // 目标菜单
+  app.run(`
+    S.goals.push({id:'g_ui',name:'旅行',target:20000,deadline:'',icon:'✈️',color:'#5b8def',allocations:[]});
+    goalMenu('g_ui');
+  `);
+  const gp = app.elements.get('picker').innerHTML;
+  for (const label of ['攒一笔','更换封面','编辑目标','删除目标']) assert.match(gp, new RegExp(label), label);
+  // 还款弹层简洁: 剩余应还大字, 无说明段落
+  app.run("openRepay('a_cr');");
+  const sheet = app.elements.get('sheet').innerHTML;
+  assert.match(sheet, /剩余应还/);
+  assert.doesNotMatch(sheet, /不计入收支，信贷欠款同步减少/);
+});
+
+test('goal-cover-credit-sub: single goal, covers+opacity, credit type, merged mark-paid undo', () => {
+  const app = createApp();
+  // --- 目标：点卡只看单个，管理页才看全部；封面+透明度持久化/导出 ---
+  app.run(`
+    S.goals=[
+      {id:'g_a',name:'买车',target:130000,deadline:'2027-06-21',icon:'🚗',color:'#f59a1d',
+       cover:'preset:sunset',coverOpacity:90,
+       allocations:[{account:'银行账户',amount:30000,currency:'CNY',txId:'sv1'}]},
+      {id:'g_b',name:'旅行基金',target:24000,deadline:'',icon:'✈️',color:'#2ec4b6',
+       cover:'',coverOpacity:85,allocations:[]}];
+    S.txs.push({id:'sv1',origId:'',date:todayStr()+' 10:00',type:'save',amount:30000,currency:'CNY',rate:1,
+      settleCurrency:'CNY',settleAmount:30000,toCurrency:'CNY',toAmount:30000,toSettleCurrency:'CNY',
+      toSettleAmount:30000,cat1:'攒钱目标',cat2:'买车',account:'银行账户',toAccount:'',remark:'攒一笔',
+      merchant:'',tags:[],reimburse:'none',refundOf:'',noMatch:false,countInStats:false,goalId:'g_a'});
+    go('home');
+  `);
+  let html = app.elements.get('app').innerHTML;
+  assert.match(html, /goal-home has-cover/, 'home card cover bg');
+  assert.match(html, /cover-layer/, 'cover layer rendered');
+  assert.match(html, /onclick="go\('goals'\)" aria-label="目标管理"/, 'arrow = all goals');
+  app.run("openGoalDetail('g_a');");
+  html = app.elements.get('app').innerHTML;
+  assert.equal(app.run('view'), 'goalDetail');
+  assert.match(html, /goal-hero has-cover/);
+  assert.match(html, /买车/);
+  assert.doesNotMatch(html, /旅行基金/, 'single goal only, other goal hidden');
+  assert.match(html, /银行账户/, 'per-account breakdown on detail');
+  assert.match(html, /攒一笔记录/);
+  assert.match(html, /openSaveRecord\(this\.dataset\.id\)/, 'primary save button');
+  app.run("go('goals');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /买车/); assert.match(html, /旅行基金/, 'management shows all');
+  // 封面选择器：预设/上传/透明度滑杆/移除，保存生效
+  app.run("openCoverPicker('goal','g_b');");
+  let sheet = app.elements.get('sheet').innerHTML;
+  assert.match(sheet, /更换封面/);
+  assert.match(sheet, /cover-grid/);
+  assert.match(sheet, /上传图片/);
+  assert.match(sheet, /type="range"/, 'transparency slider');
+  assert.match(sheet, /透明度/);
+  app.run("pickCoverPreset('preset:ocean'); coverTranspInput(30); saveCoverPicker();");
+  assert.equal(app.run("goalById('g_b').cover"), 'preset:ocean');
+  assert.equal(app.run("goalById('g_b').coverOpacity"), 70, 'transparency 30 -> opacity 70');
+  // 非法封面被迁移清洗，合法上传图保留
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgo=';
+  app.run(`S.goals[0].cover='${tinyPng}'; S.goals[1].cover='javascript:alert(1)';
+    S.accounts[0].cover='preset:nope'; S.accounts[0].coverOpacity=999; S=migrate(S);`);
+  assert.equal(app.run('S.goals[0].cover'), tinyPng);
+  assert.equal(app.run("S.goals[1].cover"), '', 'invalid cover sanitized');
+  assert.equal(app.run("S.accounts[0].cover"), '');
+  assert.equal(app.run('S.accounts[0].coverOpacity'), 100, 'opacity clamped');
+  app.run("S.goals[0].cover='preset:sunset'; exportJSON();");
+  let exported = JSON.parse(app.savedFiles[app.savedFiles.length - 1].content);
+  assert.equal(exported.goals[0].cover, 'preset:sunset', 'goal cover exported');
+  assert.equal(exported.goals[0].coverOpacity, 90);
+  // --- 账户封面 + 信贷字号纪律 ---
+  app.run(`
+    S.accounts.push({id:'a_cr2',name:'测试信用卡',type:'信贷账户',currency:'CNY',rate:1,
+      balance:-800,balances:{CNY:-800},limit:20000,include:true,hidden:false,archived:false,
+      icon:'',color:'#c8102e',badge:'',iconImg:'',cover:'preset:night',coverOpacity:80,
+      billingDay:23,repayDay:12,annualFeeAmount:0,annualFeeMonth:0,annualFeeDay:0,lastRepayAccount:''});
+    openAcctDetail('a_cr2');
+  `);
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /credit-hero/, 'credit hero');
+  assert.match(html, /cover-layer/, 'account cover on credit hero');
+  assert.match(html, /剩余应还/);
+  assert.match(html, /credit-hero-inner/);
+  app.run("acctMenu('a_cr2');");
+  assert.match(app.elements.get('picker').innerHTML, /更换封面/, 'account cover in dots menu');
+  app.run("openCoverPicker('account','a_cr2'); pickCoverPreset('preset:berry'); coverTranspInput(0); saveCoverPicker();");
+  assert.equal(app.run("acctById('a_cr2').cover"), 'preset:berry');
+  assert.equal(app.run("acctById('a_cr2').coverOpacity"), 100);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'project', 'assets', 'style.css'), 'utf8');
+  assert.match(css, /\.credit-hero-amt\{font-size:37px/, 'only due amount huge');
+  assert.match(css, /\.credit-hero-top\{font-size:12px/, 'small labels');
+  assert.match(css, /\.credit-meta\{font-size:12px/, 'credit meta small text');
+  assert.match(css, /\.cycle-amt b\{font-size:15px/, 'cycle amounts 15');
+  assert.match(css, /\.ctx-day b\{font-size:17px/, 'day number smaller');
+  assert.match(css, /\.ctx \.t1\{font-size:13\.5px/, 'bill title 13.5');
+  // 普通账户封面
+  app.run("S.accounts[0].cover='preset:mint'; S.accounts[0].coverOpacity=75; openAcctDetail(S.accounts[0].id);");
+  assert.match(app.elements.get('app').innerHTML, /acct-hero has-cover/, 'normal account cover header');
+  // --- 订阅：信息行、合并标记已付、toast 撤销 + 菜单撤回、自定义间隔 ---
+  app.run(`
+    S.subs.push({id:'sub_u',name:'电话卡充值',aliases:[],amount:30,currency:'CNY',period:'custom',
+      day:1,month:1,account:'银行账户',cat1:'居住',cat2:'物业宽带',tags:[],remark:'',active:true,
+      autoCharge:false,remindDays:3,generatedPeriods:[],autoSince:addDaysStr(todayStr(),-60),icon:'',
+      anchorDate:addDaysStr(todayStr(),-60),nextDueDate:'',intervalN:50,intervalUnit:'day',
+      skippedPeriods:[],paidPeriods:[],lastMarkPaid:null});
+    S.txs.push({id:'su1',origId:'',date:addDaysStr(todayStr(),-10)+' 09:00',type:'expense',amount:30,
+      currency:'CNY',rate:1,settleCurrency:'CNY',settleAmount:30,toCurrency:'CNY',toAmount:30,
+      toSettleCurrency:'CNY',toSettleAmount:30,cat1:'居住',cat2:'物业宽带',account:'银行账户',
+      toAccount:'',remark:'电话卡充值',merchant:'',tags:['订阅','电话卡充值'],reimburse:'none',
+      refundOf:'',noMatch:false,countInStats:true});
+    go('subs');
+  `);
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /月均 ¥/, 'info line: monthly');
+  assert.match(html, /已扣 1 次/, 'info line: count');
+  assert.match(html, /累计 ¥30\.00/, 'info line: total');
+  assert.match(html, /历史账单/, 'history action');
+  assert.doesNotMatch(html, /跳过本期/, 'skip entry merged away');
+  const dueBefore = app.run("subNextDue(subById('sub_u')).date");
+  app.run("markSubPaid('sub_u');");
+  const dueAfter = app.run("subNextDue(subById('sub_u')).date");
+  assert.equal(dueAfter, app.run(`addDaysStr('${dueBefore}',50)`), 'custom 50d advance');
+  assert.match(app.elements.get('toast').innerHTML, /撤销/, 'toast undo button');
+  assert.equal(app.run("subById('sub_u').lastMarkPaid.prevDueDate"), dueBefore);
+  // toast 撤销路径
+  app.run('toastActionClick();');
+  assert.equal(app.run("subNextDue(subById('sub_u')).date"), dueBefore, 'toast undo restores');
+  assert.equal(app.run("subById('sub_u').lastMarkPaid"), null);
+  // 菜单撤回路径（快照随导出保留）
+  app.run("markSubPaid('sub_u'); exportJSON();");
+  exported = JSON.parse(app.savedFiles[app.savedFiles.length - 1].content);
+  assert.equal(exported.subs.find(x => x.id === 'sub_u').lastMarkPaid.prevDueDate, dueBefore,
+    'undo snapshot exported');
+  app.run("subCardMenu('sub_u');");
+  const picker = app.elements.get('picker').innerHTML;
+  assert.match(picker, /撤回标记已付/, 'menu undo item');
+  assert.doesNotMatch(picker, /跳过本期/, 'no skip in menu');
+  app.run("undoMarkSubPaid('sub_u');");
+  assert.equal(app.run("subNextDue(subById('sub_u')).date"), dueBefore, 'menu undo restores');
+});
+
+test('5items: sub-currency fold, icon default cover, goal bar bottom, sub monthly toggle, no long-press', () => {
+  const app = createApp();
+  app.run(`
+    S.accounts.push({id:'a_fx',name:'境外账户',type:'境外账户',currency:'USD',rate:7.18,
+      balance:850,balances:{USD:850,HKD:780,CNY:1200},limit:0,include:true,hidden:false,
+      archived:false,icon:'',color:'',badge:'cmb',iconImg:'',cover:'',coverOpacity:85});
+    S.goals.push({id:'g_fx',name:'旅行',target:10000,deadline:'',icon:'✈️',color:'#2ec4b6',
+      allocations:[{account:'境外账户',amount:2000,currency:'CNY'}]});
+    openAcctDetail('a_fx');
+  `);
+  let html = app.elements.get('app').innerHTML;
+  // 默认封面=图标色半透明 + 图标在右侧；进度条贴封面底
+  assert.match(html, /acct-hero default-cover/, 'default cover class');
+  assert.match(html, /acct-default-cover/, 'icon-color translucent layer');
+  assert.match(html, /#d32f2f/, 'cmb badge color drives cover');
+  assert.match(html, /acct-cover-icon/, 'icon on right');
+  assert.match(html, /goal-cover-bar/, 'progress bar at cover bottom');
+  assert.ok(html.indexOf('goal-cover-bar') > html.indexOf('acct-hero-amt'), 'bar after amount, at bottom');
+  // 子币种默认折叠
+  assert.match(html, /币种 3/, 'currency dropdown header');
+  assert.doesNotMatch(html, /HKD 780|HK\$780|780\.00/, 'sub balances hidden by default');
+  app.run("toggleAcctCurrencies('a_fx');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /HKD/, 'expanded shows sub-currencies');
+  assert.match(html, /openAdjust/, 'adjust entries in dropdown');
+  app.run("toggleAcctCurrencies('a_fx');");
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /780\.00/, 'collapses again');
+  // 自定义封面覆盖默认，移除回默认
+  app.run("acctById('a_fx').cover='preset:ocean'; openAcctDetail('a_fx');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /acct-hero has-cover/);
+  assert.doesNotMatch(html, /acct-default-cover/);
+  assert.match(html, /acct-cover-icon/, 'icon right with custom cover too');
+  app.run("acctById('a_fx').cover=''; openAcctDetail('a_fx');");
+  assert.match(app.elements.get('app').innerHTML, /acct-default-cover/, 'remove returns to icon default');
+  // 单币种账户无币种下拉
+  app.run("openAcctDetail(S.accounts[0].id);");
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /acct-cur-head/, 'single currency: no dropdown');
+
+  // 订阅计入月均开关：聚合排除、卡片徽章、表单开关、迁移默认、导出保留
+  app.run(`
+    S.subs.push(
+      {id:'sub_m1',name:'月均甲',amount:100,currency:'CNY',period:'month',day:1,account:'银行账户',
+       cat1:'休闲娱乐',cat2:'会员订阅',active:true,autoCharge:true,aliases:[],tags:[]},
+      {id:'sub_m2',name:'月均乙',amount:50,currency:'CNY',period:'month',day:2,account:'银行账户',
+       cat1:'休闲娱乐',cat2:'会员订阅',active:true,autoCharge:true,aliases:[],tags:[],countInMonthly:false});
+    go('subs');
+  `);
+  assert.equal(app.run('subMonthlyTotal()'), 100, 'aggregate excludes opted-out sub');
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /不计月均/, 'badge visible');
+  assert.match(html, /月均 ¥50\.00/, 'own monthly still on card');
+  app.run("openSubForm('sub_m2');");
+  assert.match(app.elements.get('sheet').innerHTML, /计入月均支出/, 'form toggle');
+  app.run('exportJSON();');
+  const exported = JSON.parse(app.savedFiles[app.savedFiles.length - 1].content);
+  assert.equal(exported.subs.find(x => x.id === 'sub_m2').countInMonthly, false, 'export keeps toggle');
+  assert.equal(app.run("migrate(JSON.parse(JSON.stringify(S))).subs.find(function(x){return x.id==='sub_m1';}).countInMonthly"),
+    true, 'migration defaults on');
+  app.run("go('assets');");
+  assert.match(app.elements.get('app').innerHTML, /¥100\.00\/月/, 'assets module uses same aggregate');
+
+  // 长按已取消 + 手势误触防护 + 详情菜单复制/删除
+  const src = fs.readFileSync(APP_PATH, 'utf8');
+  assert.doesNotMatch(src, /txPress|txRowMenu|oncontextmenu="return txRow/, 'no long-press handlers');
+  app.run(`
+    S.txs.push({id:'tx_lp',origId:'',date:todayStr()+' 10:00',type:'expense',amount:9,
+      currency:'CNY',rate:1,settleCurrency:'CNY',settleAmount:9,toCurrency:'CNY',toAmount:9,
+      toSettleCurrency:'CNY',toSettleAmount:9,cat1:'餐饮食品',cat2:'咖啡茶饮',account:'银行账户',
+      toAccount:'',remark:'误触测试',merchant:'',tags:[],reimburse:'none',refundOf:'',noMatch:false,
+      countInStats:true});
+    refreshRefundMap(); go('home');
+  `);
+  html = app.elements.get('app').innerHTML;
+  assert.doesNotMatch(html, /ontouchstart|oncontextmenu/, 'rows have no long-press attrs');
+  assert.match(html, /onpointerdown="txTapStart/, 'tap guard wired');
+  // 无 pointerdown 的合成 click（手势返回）不打开详情
+  app.run("txTapGuard={id:'',x:0,y:0,t:0,blocked:false}; txRowClick('tx_lp',{detail:1});");
+  assert.doesNotMatch(app.elements.get('sheet').innerHTML, /编辑账单/, 'synthetic click ignored');
+  // 位移超阈值（滚动/手势）不打开
+  app.run("txTapStart({clientX:200,clientY:300},'tx_lp'); txTapMove({clientX:120,clientY:300}); txRowClick('tx_lp',{detail:1});");
+  assert.doesNotMatch(app.elements.get('sheet').innerHTML, /编辑账单/, 'moved tap ignored');
+  // 边缘手势区起点不打开
+  app.run("window.innerWidth=390; txTapStart({clientX:6,clientY:300},'tx_lp'); txRowClick('tx_lp',{detail:1});");
+  assert.doesNotMatch(app.elements.get('sheet').innerHTML, /编辑账单/, 'edge gesture ignored');
+  // 干净点按打开详情，… 菜单有复制/删除
+  app.run("txTapStart({clientX:200,clientY:300},'tx_lp'); txRowClick('tx_lp',{detail:1});");
+  assert.match(app.elements.get('sheet').innerHTML, /编辑账单/, 'clean tap opens detail');
+  app.run('txFormMenu();');
+  const picker = app.elements.get('picker').innerHTML;
+  assert.match(picker, /复制账单/);
+  assert.match(picker, /删除账单/);
+});
+
+
+test('cover3: transfer/repay no balance, line pencil, credit meta inside tall cover, icon translucent', () => {
+  const app = createApp();
+  app.run(`
+    S.accounts.push({id:'a_cr3',name:'测试信用卡',type:'信贷账户',currency:'CNY',rate:1,
+      balance:-800,balances:{CNY:-800},limit:20000,include:true,hidden:false,archived:false,
+      icon:'',color:'#c8102e',badge:'cmb',iconImg:'',cover:'',coverOpacity:85,
+      billingDay:23,repayDay:12,annualFeeAmount:100,annualFeeMonth:6,annualFeeDay:1,lastRepayAccount:''});
+    S.accounts.push({id:'a_fx3',name:'境外账户',type:'境外账户',currency:'USD',rate:7.18,
+      balance:850,balances:{USD:850,HKD:780},limit:0,include:true,hidden:false,
+      archived:false,icon:'',color:'',badge:'',iconImg:'',cover:'',coverOpacity:85});
+    function mk(id,type,amt,extra){
+      S.txs.push(Object.assign({id:id,origId:'',date:todayStr()+' 10:00',type:type,amount:amt,
+        currency:'CNY',rate:1,settleCurrency:'CNY',settleAmount:amt,toCurrency:'CNY',toAmount:amt,
+        toSettleCurrency:'CNY',toSettleAmount:amt,cat1:'转账',cat2:'',account:'银行账户',
+        toAccount:'支付宝',remark:'',merchant:'',tags:[],reimburse:'none',refundOf:'',noMatch:false,
+        countInStats:false},extra||{}));
+    }
+    mk('tr3','transfer',200);
+    mk('rp3','transfer',300,{toAccount:'测试信用卡',creditRepay:true});
+    mk('ex3','expense',50,{cat1:'餐饮食品',cat2:'咖啡茶饮',toAccount:'',countInStats:true});
+    refreshRefundMap(); save();
+  `);
+  // 1) 转账/还款无余额小字（通用行 + 信贷行），支出仍有
+  assert.doesNotMatch(app.run("txRow(txById('tr3'))"), /amt-bal/, 'transfer row: no balance');
+  assert.doesNotMatch(app.run("txRow(txById('rp3'))"), /amt-bal/, 'repay row: no balance');
+  assert.equal(app.run("txBalanceText(txById('tr3'))"), '', 'transfer balance text empty');
+  assert.equal(app.run("txBalanceText(txById('rp3'))"), '', 'repay balance text empty');
+  assert.match(app.run("txRow(txById('ex3'))"), /amt-bal/, 'expense keeps balance line');
+  assert.match(app.run("creditTxRow(txById('rp3'),acctById('a_cr3'))"), /还款/);
+  assert.doesNotMatch(app.run("creditTxRow(txById('rp3'),acctById('a_cr3'))"), /amt-bal/,
+    'credit repay row: no balance');
+  // 内部回推不变
+  assert.equal(app.run("runningBalances()['tr3'].length"), 2, 'internal running balance unchanged');
+
+  // 2)+3) 信贷：小字在封面内、封面拉高、线条铅笔、无 emoji 铅笔
+  app.run("openAcctDetail('a_cr3');");
+  let html = app.elements.get('app').innerHTML;
+  assert.match(html, /credit-hero credit-hero-tall/, 'taller credit cover');
+  const heroEnd = html.indexOf('credit-tabs');
+  assert.ok(html.indexOf('credit-meta') > html.indexOf('credit-hero-amt'), 'meta after amount');
+  assert.ok(html.indexOf('credit-meta') < heroEnd, 'meta inside hero, before tabs');
+  assert.match(html, /总欠款 ¥800\.00 · 可用 ¥19,200\.00 · 额度 ¥20,000\.00/, 'meta line content');
+  assert.match(html, /年费 ¥100\.00/, 'annual fee in meta line');
+  assert.match(html, /pencil-ic/, 'line pencil svg');
+  assert.match(html, /adj-pencil-btn credit-meta-edit/, 'pencil button class');
+  assert.doesNotMatch(html, /✏️/, 'no emoji pencil on credit detail');
+  assert.match(html, /acct-cover-icon/, 'cover icon present');
+  // 普通账户 + 子币种行铅笔
+  app.run("openAcctDetail('a_fx3'); toggleAcctCurrencies('a_fx3');");
+  html = app.elements.get('app').innerHTML;
+  assert.match(html, /pencil-ic/, 'line pencil on normal account');
+  assert.doesNotMatch(html, /✏️/, 'no emoji pencil on account detail');
+  assert.ok((html.match(/adj-pencil-btn/g) || []).length >= 3, 'hero + sub-currency pencils');
+  // CSS: 图标半透明、封面高度、铅笔尺寸对齐
+  const css = fs.readFileSync(path.join(__dirname, '..', 'project', 'assets', 'style.css'), 'utf8');
+  assert.match(css, /\.acct-cover-icon\{opacity:\.34\}/, 'cover icon semi-transparent');
+  assert.match(css, /\.credit-hero-tall\{min-height:172px/, 'tall cover height');
+  assert.match(css, /\.pencil-ic\{width:13px;height:13px/, 'tiny pencil');
+  assert.match(css, /\.adj-pencil-btn\{display:inline-flex;align-items:center/, 'pencil aligned with text');
+  assert.match(css, /\.credit-hero \.credit-meta\{[^}]*color:rgba\(255,255,255,\.85\)/, 'meta small white inside cover');
 });
