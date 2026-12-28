@@ -1,8 +1,8 @@
 /* 铁拳账本 PWA service worker（build_pwa.py 生成，勿手改）
-   版本化缓存：tiequan-1.3.5-1cb4c101e0。静态资源预缓存离线可用；
+   版本化缓存：tiequan-1.3.6-341bca0f59。静态资源预缓存离线可用；
    导航/代码走 network-first 保证更新及时，离线回退缓存；
    汇率/AI/更新清单等外网请求不拦截缓存。 */
-var CACHE='tiequan-1.3.5-1cb4c101e0';
+var CACHE='tiequan-1.3.6-341bca0f59';
 var PRECACHE=["./", "index.html", "app.js", "style.css", "seed.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(PRECACHE);})

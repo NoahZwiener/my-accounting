@@ -461,6 +461,228 @@ body{min-height:100dvh;overscroll-behavior-y:none}
   input,textarea,select{font-size:16px!important}
 }
 
+/* 本轮 10 条：数字键盘输入框 / 订阅找账目固定保存栏 */
+.num-input{cursor:pointer}
+.sticky-bar{position:sticky;top:-10px;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:10px 2px;margin:-4px 0 10px;background:rgba(253,250,243,.92);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid rgba(180,140,70,.18)}
+
+/* UI 降密度轮：信贷页参考图样式 + 三点菜单 + 紧凑卡片 */
+.dots-btn{width:40px;height:40px;flex:none;border:none;border-radius:50%;background:transparent;
+  font-size:20px;font-weight:600;color:#8e8e93;cursor:pointer;line-height:1}
+.dots-btn:active{background:rgba(120,100,60,.12)}
+.icon-btn.sm{width:40px;height:40px;font-size:15px}
+.btn.ghost.danger-text{color:#e0492f;border-color:rgba(224,73,47,.35)}
+.acct-topbar{position:relative;justify-content:center;min-height:44px}
+.acct-topbar>.icon-btn{position:absolute;left:0}
+.acct-top-title{font-size:19px;font-weight:600;text-align:center;padding:0 96px}
+.top-pill{position:absolute;right:0;display:flex;align-items:center;gap:2px;
+  background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:999px;
+  padding:2px 4px;backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:0 4px 14px rgba(146,110,50,.16)}
+.top-pill .icon-btn{box-shadow:none;background:transparent;border:none;width:38px;height:38px}
+.top-pill-sep{width:1px;height:22px;background:rgba(120,100,60,.22)}
+.credit-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 20px 26px;color:#fff;
+  margin-bottom:12px;box-shadow:0 12px 30px rgba(160,20,30,.28)}
+.credit-hero-top{position:relative;display:flex;justify-content:space-between;font-size:14px;opacity:.95}
+.credit-hero-amt{position:relative;font-size:44px;font-weight:600;letter-spacing:-1px;margin-top:8px}
+.credit-tabs{display:flex;align-items:center;gap:22px;padding:2px 4px 10px}
+.credit-tabs button{border:none;background:none;font-family:inherit;font-size:16px;font-weight:500;
+  color:#8e8e93;padding:6px 2px;cursor:pointer;min-height:40px}
+.credit-tabs button.on{color:#f57c1f;box-shadow:inset 0 -3px 0 #ffb02e}
+.credit-tabs .credit-fold{margin-left:auto;font-size:14px}
+.cycle-card{border-radius:22px;padding:6px 17px;margin-bottom:12px;background:rgba(255,255,255,.72);
+  backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.78);box-shadow:0 8px 28px rgba(146,110,50,.10)}
+.cycle-head{display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;min-height:56px}
+.cycle-title{font-size:18px;font-weight:600}
+.cycle-range{display:inline-block;margin-top:4px;font-size:12px;color:#8e8e93;
+  background:rgba(120,100,60,.10);border-radius:7px;padding:2px 8px}
+.cycle-amt{margin-left:auto;text-align:right}
+.cycle-amt b{font-size:17px;display:block}
+.cycle-amt b.red{color:#e0492f}
+.cycle-amt span{font-size:12px;color:#a2947a}
+.cycle-chev{color:#c7bda6;font-size:19px;font-weight:600;width:18px;text-align:center}
+.cycle-body{border-top:1px solid rgba(120,100,60,.10)}
+.ctx{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(120,100,60,.07);cursor:pointer}
+.ctx:last-child{border-bottom:none}
+.ctx-day{width:34px;flex:none;text-align:center}
+.ctx-day b{display:block;font-size:21px;line-height:1.05}
+.ctx-day span{font-size:11px;color:#8e8e93}
+.ctx .mid{flex:1;min-width:0}
+.ctx .t1{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx .t2{font-size:12.5px;color:#8e8e93;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx .amt{text-align:right;font-weight:600}
+.ctx .amt.exp{color:#e0492f}.ctx .amt.inc{color:#1f9d55}
+.credit-actions{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);
+  max-width:528px;margin:0 auto;display:flex;gap:6px;padding:8px;border-radius:26px;z-index:30;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(1.8);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 14px 36px rgba(146,110,50,.25)}
+.credit-actions button{flex:1;border:none;background:transparent;font-family:inherit;font-size:13px;
+  font-weight:500;color:#6d675c;padding:7px 0 5px;border-radius:19px;cursor:pointer;min-height:48px}
+.credit-actions button span{display:block;font-size:19px;margin-bottom:1px}
+.credit-actions button.primary{background:linear-gradient(135deg,#ffb02e,#f57c1f);color:#fff;
+  box-shadow:0 8px 20px rgba(245,124,31,.36)}
+.repay-hero{display:flex;align-items:baseline;gap:12px;padding:2px 2px 14px}
+.repay-hero b{font-size:34px;letter-spacing:-.6px}
+.repay-hero .small{margin-left:auto}
+.repay-amt{font-size:20px!important;font-weight:600;text-align:right}
+.sub-card{padding:14px 12px 14px 17px;cursor:pointer}
+.goal-card .dots-btn{width:34px;height:34px;margin:-6px -8px -6px 0}
+
+/* ===== 封面 + 目标单页 + 信贷排版精修轮 ===== */
+.cover-layer{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
+.cover-shade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(24,18,10,.06),rgba(24,18,10,.44))}
+.goal-card{position:relative;overflow:hidden}
+.goal-card-inner{position:relative;z-index:1}
+.has-cover{color:#fff}
+.has-cover .small,.has-cover .goal-pct,.has-cover .goal-sub{color:rgba(255,255,255,.86)}
+.has-cover .dots-btn{color:#fff}
+.has-cover .progress{background:rgba(255,255,255,.34)}
+.has-cover .goal-mark-line{color:rgba(255,255,255,.9)}
+.goal-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px;margin-bottom:12px;
+  background:rgba(255,255,255,.68);backdrop-filter:blur(22px) saturate(1.7);
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 10px 30px rgba(146,110,50,.14)}
+.goal-hero-inner{position:relative;z-index:1}
+.goal-hero-top{display:flex;align-items:center;justify-content:space-between}
+.goal-hero-icon{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.has-cover .goal-hero-icon{background:rgba(255,255,255,.22)}
+.goal-hero-pct{font-size:30px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
+.goal-hero-pct small{font-size:15px;font-weight:600}
+.goal-hero-name{font-size:15px;font-weight:600;margin-top:14px}
+.goal-hero-amt{font-size:26px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-top:2px}
+.goal-hero-amt span{font-size:13px;font-weight:500;color:#8e8e93}
+.has-cover .goal-hero-amt span{color:rgba(255,255,255,.82)}
+.goal-hero-bar{height:7px;margin:12px 0 8px}
+.goal-hero-sub{font-size:12px;color:#8e8e93}
+.has-cover .goal-hero-sub{color:rgba(255,255,255,.86)}
+.goal-bd-card{padding:4px 17px}
+.cover-preview{position:relative;overflow:hidden;height:150px;border-radius:20px;margin-bottom:14px;
+  background:linear-gradient(125deg,#f7e3c3,#f3d9b8)}
+.cover-preview-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(24,18,10,.45))}
+.cover-preview-text{position:absolute;left:16px;bottom:13px;z-index:1;color:#6d675c}
+.cover-preview.has-cover .cover-preview-text{color:#fff}
+.cover-preview-text b{display:block;font-size:16px}
+.cover-preview-text span{font-size:11.5px;opacity:.85}
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.cover-cell{border:none;background:none;font-family:inherit;font-size:11.5px;color:#6d675c;
+  display:flex;flex-direction:column;gap:5px;align-items:center;cursor:pointer;padding:2px}
+.cover-cell-bg{display:block;width:100%;height:46px;border-radius:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.cover-none{display:flex;align-items:center;justify-content:center;background:rgba(120,100,60,.12);color:#8e8e93;font-size:12px}
+.cover-cell.on .cover-cell-bg{outline:2.5px solid #f57c1f;outline-offset:2px}
+.cover-opacity-row{display:flex;align-items:center;gap:12px;margin:14px 2px 4px;font-size:13.5px;color:#6d675c}
+.cover-opacity-row input[type=range]{flex:1;accent-color:#f57c1f;height:32px}
+.cover-opacity-row b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:#1c1c1e}
+#toast{display:flex;align-items:center;gap:14px;justify-content:center}
+.toast-act{border:none;background:none;font-family:inherit;color:#ffb02e;font-size:14px;font-weight:600;
+  cursor:pointer;padding:4px 2px;min-height:32px}
+/* 信贷页字号纪律：标签 11–13、正文 13–14，只有剩余应还大 */
+.acct-top-title{font-size:17px;font-weight:600;letter-spacing:.01em}
+.credit-hero{border-radius:22px;padding:16px 18px 18px;margin-bottom:10px;
+  box-shadow:0 10px 26px rgba(160,20,30,.24)}
+.credit-hero-inner{position:relative;z-index:1}
+.credit-hero-top{font-size:12px;letter-spacing:.07em;opacity:.94;font-weight:500}
+.credit-hero-amt{font-size:37px;font-weight:600;letter-spacing:-.6px;line-height:1.12;
+  margin-top:6px;font-variant-numeric:tabular-nums}
+.credit-tabs{gap:20px;padding:0 4px 8px}
+.credit-tabs button{font-size:14.5px;padding:5px 2px;min-height:38px}
+.credit-tabs button.on{box-shadow:inset 0 -2.5px 0 #ffb02e}
+.credit-tabs .credit-fold{font-size:13px}
+.cycle-card{border-radius:20px;padding:4px 16px;margin-bottom:10px;
+  box-shadow:0 6px 20px rgba(146,110,50,.08)}
+.cycle-head{gap:10px;padding:10px 0;min-height:50px}
+.cycle-title{font-size:15.5px;font-weight:600;letter-spacing:.01em}
+.cycle-range{margin-top:3px;font-size:11px;border-radius:6px;padding:1px 7px}
+.cycle-amt b{font-size:15px;font-variant-numeric:tabular-nums}
+.cycle-amt span{font-size:11px}
+.cycle-chev{font-size:16px;width:16px}
+.ctx{gap:10px;padding:9px 0}
+.ctx-day{width:30px}
+.ctx-day b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.ctx-day span{font-size:10.5px}
+.ctx .ic{width:36px;height:36px;border-radius:12px;font-size:17px}
+.ctx .t1{font-size:13.5px;font-weight:500}
+.ctx .t2{font-size:11.5px;margin-top:1px}
+.ctx .amt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.ctx .amt-bal{font-size:11px}
+.credit-actions{padding:6px;border-radius:24px;gap:4px}
+.credit-actions button{font-size:12px;padding:6px 0 4px;border-radius:18px;min-height:44px}
+.credit-actions button span{font-size:16px;margin-bottom:0}
+.acct-hero{position:relative;overflow:hidden}
+.acct-hero-inner{position:relative;z-index:1}
+.acct-hero-lab{font-size:11.5px;letter-spacing:.05em}
+.acct-hero-amt{font-size:24px;font-weight:600;letter-spacing:-.4px;margin:2px 0;
+  font-variant-numeric:tabular-nums}
+.acct-hero-list{margin:10px 0 0}
+.has-cover .acct-hero-list .ios-row{border-color:rgba(255,255,255,.22)}
+.has-cover .acct-hero-list .k,.has-cover .acct-hero-list .v{color:#fff}
+
+.sub-card{padding:14px 12px 12px 16px}
+.sub-name{font-size:15.5px}
+.sub-amt{font-size:17px;font-variant-numeric:tabular-nums}
+.sub-when{margin-top:2px;font-size:12px}
+.sub-when.overdue{color:#e0492f;font-weight:600}
+.sub-info{font-size:12.5px;color:#8e8e93;margin-top:10px;padding-top:10px;
+  border-top:1px solid rgba(120,100,60,.10);font-variant-numeric:tabular-nums}
+.sub-actions{display:flex;gap:9px;margin-top:10px}
+.sub-actions .btn{flex:1}
+.badge.red{background:rgba(224,73,47,.14);color:#c93a24}
+.badge.amber{background:rgba(245,124,31,.16);color:#b45f06}
+
+/* ===== 账户封面默认图标色/子币种折叠/信贷小字/目标分布折叠轮 ===== */
+.tx,.ctx{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.acct-cover-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:1;
+  line-height:0;pointer-events:none}
+.acct-cover-icon .ic{width:58px;height:58px;border-radius:17px;font-size:26px;
+  background:rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(60,40,10,.20),inset 0 1px 0 #fff}
+.acct-cover-icon .acct-badge.badge-art{background:rgba(255,255,255,.88);border-radius:17px!important;
+  padding:7px;box-sizing:border-box}
+.acct-hero{padding-bottom:20px}
+.acct-hero-inner{padding-right:80px}
+.acct-hero-edit{vertical-align:-6px;margin-left:2px}
+.acct-hero-main{margin-top:1px}
+.acct-hero .goal-mark-line{margin-top:5px}
+.default-cover .acct-hero-lab,.default-cover .acct-hero-main{color:#6d675c}
+.goal-cover-bar{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:2;display:flex;
+  background:rgba(120,100,60,.16);overflow:hidden}
+.goal-cover-bar span{display:block;height:100%}
+.credit-hero{padding-bottom:22px}
+.credit-hero-inner{padding-right:80px}
+.credit-meta{font-size:12px;color:#8e8e93;padding:0 4px 10px;line-height:1.5;
+  font-variant-numeric:tabular-nums}
+.credit-meta-edit{vertical-align:-7px}
+.credit-goal-lines{padding:0 4px 8px;margin-top:-4px}
+.acct-cur-card{padding:4px 17px}
+.acct-cur-head{cursor:pointer;min-height:44px}
+.goal-bd-head{cursor:pointer;min-height:44px;border-bottom:none}
+
+/* ===== 转账/还款无余额小字 · 线条铅笔 · 信贷封面拉高小字入封面轮 ===== */
+.pencil-ic{width:13px;height:13px;display:block;flex:none}
+.adj-pencil-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  padding:0;margin:-7px -4px -7px 3px;border:none;background:none;color:inherit;cursor:pointer;
+  vertical-align:middle;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.adj-pencil-btn:active{opacity:.55}
+.ios-row .adj-pencil-btn{color:#6d675c;margin-right:-6px}
+.acct-hero-lab{display:flex;align-items:center;gap:1px}
+.acct-hero-edit{margin:-7px -4px}
+.fchip .pencil-ic{display:inline-block;vertical-align:-2px;margin-right:3px}
+/* 所有账户封面背景图标半透明（水印感），默认/自定义封面一致 */
+.acct-cover-icon{opacity:.34}
+.acct-cover-icon .ic{box-shadow:none;background:rgba(255,255,255,.55)}
+.acct-cover-icon .acct-badge.badge-art{background:rgba(255,255,255,.55)}
+/* 信贷封面拉高，总欠款等小字在封面内底部 */
+.credit-hero-tall{min-height:172px;padding:20px 20px 24px;display:flex;flex-direction:column}
+.credit-hero-tall .credit-hero-inner{flex:1;display:flex;flex-direction:column;padding-right:72px}
+.credit-hero-tall .credit-hero-amt{margin-top:10px}
+.credit-hero .credit-meta{margin-top:auto;padding:16px 0 0;color:rgba(255,255,255,.85);font-size:11.5px}
+.credit-hero .credit-meta-edit{color:rgba(255,255,255,.9)}
+.acct-hero{min-height:118px}
+
 /* ===== PWA/iOS 专属覆盖（build_pwa.py 注入，安卓版无此段） ===== */
 .tx{padding:11px 2px}
 .tx .t1{line-height:1.35}
